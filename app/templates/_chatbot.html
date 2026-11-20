@@ -1,0 +1,47 @@
+{# Widget asisten AI (customer service). Disertakan dari base.html untuk semua halaman. #}
+{% if current_user.is_authenticated and current_user.role == 'pencari_kerja' %}
+  {% set chat_chips = ['Bagaimana cara melamar?', 'Status lamaran saya', 'Lowongan untuk lulusan SMA/SMK', 'Kenapa saya belum bisa melamar?'] %}
+{% elif current_user.is_authenticated and current_user.role == 'perusahaan' %}
+  {% set chat_chips = ['Bagaimana cara memasang lowongan?', 'Status verifikasi perusahaan saya', 'Bagaimana mengubah status pelamar?'] %}
+{% elif current_user.is_authenticated and current_user.role == 'admin' %}
+  {% set chat_chips = ['Bagaimana alur verifikasi perusahaan?', 'Bagaimana mengekspor laporan?'] %}
+{% else %}
+  {% set chat_chips = ['Apa itu SI-PENAKERLA?', 'Bagaimana cara mendaftar?', 'Lowongan apa yang sedang dibuka?'] %}
+{% endif %}
+<div id="chatbot" class="chatbot"
+     data-endpoint="{{ url_for('chatbot.chat') }}"
+     data-user="{{ current_user.id if current_user.is_authenticated else 'anon' }}"
+     data-maxlen="{{ config.CHATBOT_MAX_INPUT_CHARS }}">
+    <button type="button" class="chatbot-fab" id="chatbotToggle" aria-label="Buka asisten AI"
+            aria-expanded="false" aria-controls="chatbotPanel">
+        <i class="bi bi-chat-dots-fill" aria-hidden="true"></i>
+    </button>
+
+    <section class="chatbot-panel" id="chatbotPanel" role="dialog" aria-label="Asisten SI-PENAKERLA" hidden>
+        <header class="chatbot-header">
+            <div class="chatbot-header-icon"><i class="bi bi-robot" aria-hidden="true"></i></div>
+            <div class="flex-grow-1">
+                <div class="fw-semibold">Asisten SI-PENAKERLA</div>
+                <small class="opacity-75">Dijawab oleh AI</small>
+            </div>
+            <button type="button" class="btn-close btn-close-white" id="chatbotClose" aria-label="Tutup asisten"></button>
+        </header>
+
+        <div class="chatbot-messages" id="chatbotMessages" role="log" aria-live="polite"></div>
+
+        <div class="chatbot-chips" id="chatbotChips">
+            {% for chip in chat_chips %}
+            <button type="button" class="chatbot-chip">{{ chip }}</button>
+            {% endfor %}
+        </div>
+
+        <form class="chatbot-form" id="chatbotForm" autocomplete="off" data-no-disable>
+            <input type="text" class="form-control" id="chatbotInput" maxlength="{{ config.CHATBOT_MAX_INPUT_CHARS }}"
+                   placeholder="Tulis pertanyaan Anda..." aria-label="Pesan untuk asisten">
+            <button type="submit" class="btn btn-primary" id="chatbotSend" aria-label="Kirim">
+                <i class="bi bi-send-fill" aria-hidden="true"></i>
+            </button>
+        </form>
+        <div class="chatbot-note">AI bisa keliru. Cek kembali informasi penting. Jangan kirim password atau NIK.</div>
+    </section>
+</div>
