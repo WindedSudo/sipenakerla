@@ -427,3 +427,480 @@ body.has-sidebar .footer {
   .main-content, .main-content-full { padding-left: 1rem; padding-right: 1rem; }
   .auth-card .card-body { padding: 1.5rem; }
 }
+
+/* ========================================================
+   LANDING PAGE (KEKINIAN, MENARIK, RESPONSIF)
+   ======================================================== */
+.hover-white {
+  transition: color 0.2s ease;
+}
+.hover-white:hover {
+  color: #ffffff !important;
+}
+
+.main-landing {
+  padding-left: 0 !important;
+  padding-right: 0 !important;
+  padding-top: var(--navbar-height) !important;
+  padding-bottom: 0 !important;
+  overflow-x: hidden;
+}
+
+/* Hero Section */
+.landing-hero {
+  position: relative;
+  background: radial-gradient(circle at 15% 20%, rgba(0, 188, 212, 0.25) 0%, transparent 45%),
+              radial-gradient(circle at 85% 75%, rgba(66, 165, 245, 0.25) 0%, transparent 50%),
+              linear-gradient(135deg, #051630 0%, #0d47a1 52%, #1565c0 100%);
+  color: #ffffff;
+  padding: 4.5rem 0 6.5rem 0;
+  overflow: hidden;
+}
+
+.landing-hero::after {
+  content: '';
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  height: 50px;
+  background: linear-gradient(to top, rgba(245, 247, 250, 0.1), transparent);
+  pointer-events: none;
+}
+
+.hero-badge-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  background: rgba(255, 255, 255, 0.12);
+  backdrop-filter: blur(8px);
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  padding: 0.4rem 1.1rem;
+  border-radius: 50px;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: #e0f2fe;
+}
+
+.hero-title {
+  font-size: clamp(2.1rem, 4.2vw, 3.4rem);
+  font-weight: 800;
+  line-height: 1.18;
+  letter-spacing: -0.8px;
+}
+
+.hero-title-highlight {
+  background: linear-gradient(100deg, #38bdf8 0%, #a5f3fc 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+.hero-subtitle {
+  font-size: 1.12rem;
+  line-height: 1.65;
+  color: #e2e8f0;
+  max-width: 580px;
+}
+
+/* Hero Search Box */
+.hero-search-card {
+  background: #ffffff;
+  border-radius: 20px;
+  box-shadow: 0 20px 45px rgba(5, 22, 48, 0.28);
+  padding: 1.25rem 1.5rem;
+  color: var(--secondary);
+}
+
+.hero-search-card .form-control,
+.hero-search-card .form-select {
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+  padding: 0.7rem 0.95rem;
+  font-size: 0.92rem;
+  transition: all 0.2s ease;
+}
+
+.hero-search-card .form-control:focus,
+.hero-search-card .form-select:focus {
+  border-color: var(--primary-light);
+  box-shadow: 0 0 0 3px rgba(25, 118, 210, 0.18);
+}
+
+.hero-search-btn {
+  background: linear-gradient(135deg, var(--primary), var(--primary-light));
+  border: none;
+  border-radius: 12px;
+  font-weight: 600;
+  padding: 0.75rem 1.5rem;
+  color: white;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.hero-search-btn:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 6px 18px rgba(13, 71, 161, 0.35);
+  color: white;
+}
+
+.quick-pill {
+  display: inline-block;
+  background: #f1f5f9;
+  color: #475569;
+  border: 1px solid #e2e8f0;
+  border-radius: 50px;
+  padding: 0.25rem 0.75rem;
+  font-size: 0.8rem;
+  font-weight: 500;
+  text-decoration: none;
+  transition: all 0.2s ease;
+}
+
+.quick-pill:hover {
+  background: #e0f2fe;
+  color: var(--primary);
+  border-color: #bae6fd;
+}
+
+/* Hero Showcase Glass Card */
+.hero-glass-card {
+  background: rgba(255, 255, 255, 0.08);
+  backdrop-filter: blur(14px);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  border-radius: 20px;
+  padding: 1.75rem;
+  box-shadow: 0 20px 40px rgba(0, 0, 0, 0.2);
+}
+
+.hero-feature-item {
+  background: rgba(255, 255, 255, 0.12);
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  border-radius: 14px;
+  padding: 1rem 1.15rem;
+  margin-bottom: 0.85rem;
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  transition: transform 0.2s ease;
+}
+
+.hero-feature-item:hover {
+  transform: translateX(4px);
+  background: rgba(255, 255, 255, 0.18);
+}
+
+.hero-feature-icon {
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.3rem;
+  flex-shrink: 0;
+}
+
+/* Stats Section */
+.landing-stats-container {
+  margin-top: -3.5rem;
+  position: relative;
+  z-index: 10;
+}
+
+.stat-box {
+  background: #ffffff;
+  border-radius: 18px;
+  border: 1px solid #edf2f7;
+  padding: 1.5rem 1.25rem;
+  box-shadow: 0 10px 25px rgba(15, 23, 42, 0.06);
+  transition: transform 0.25s ease, box-shadow 0.25s ease;
+  height: 100%;
+}
+
+.stat-box:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 18px 36px rgba(13, 71, 161, 0.1);
+  border-color: #bfdbfe;
+}
+
+.stat-box-icon {
+  width: 52px;
+  height: 52px;
+  border-radius: 14px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.5rem;
+  margin-bottom: 1rem;
+}
+
+.stat-number {
+  font-size: 2.25rem;
+  font-weight: 800;
+  line-height: 1;
+  color: #0f172a;
+}
+
+.stat-label {
+  font-size: 0.95rem;
+  font-weight: 700;
+  color: #334155;
+  margin-top: 0.35rem;
+}
+
+.stat-desc {
+  font-size: 0.82rem;
+  color: #64748b;
+  margin-bottom: 0;
+}
+
+/* Sections Common */
+.landing-section {
+  padding: 5rem 0;
+}
+
+.section-tag {
+  display: inline-block;
+  padding: 0.35rem 1rem;
+  border-radius: 50px;
+  font-size: 0.8rem;
+  font-weight: 700;
+  letter-spacing: 0.8px;
+  text-transform: uppercase;
+  background: #e0f2fe;
+  color: #0369a1;
+  margin-bottom: 0.85rem;
+}
+
+.section-title {
+  font-size: clamp(1.8rem, 3.2vw, 2.4rem);
+  font-weight: 800;
+  color: #0f172a;
+  letter-spacing: -0.5px;
+  margin-bottom: 0.75rem;
+}
+
+.section-desc {
+  font-size: 1.05rem;
+  color: #64748b;
+  max-width: 660px;
+  margin: 0 auto;
+  line-height: 1.6;
+}
+
+/* Feature Cards */
+.feature-card {
+  background: #ffffff;
+  border-radius: 18px;
+  border: 1px solid #f1f5f9;
+  padding: 2rem 1.6rem;
+  box-shadow: 0 4px 16px rgba(15, 23, 42, 0.04);
+  transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+}
+
+.feature-card:hover {
+  transform: translateY(-6px);
+  box-shadow: 0 16px 36px rgba(13, 71, 161, 0.09);
+  border-color: #bfdbfe;
+}
+
+.feature-icon-box {
+  width: 56px;
+  height: 56px;
+  border-radius: 14px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.65rem;
+  margin-bottom: 1.25rem;
+}
+
+.feature-card h4 {
+  font-size: 1.2rem;
+  font-weight: 700;
+  color: #0f172a;
+  margin-bottom: 0.65rem;
+}
+
+.feature-card p {
+  font-size: 0.92rem;
+  color: #64748b;
+  line-height: 1.6;
+  margin-bottom: 0;
+  flex-grow: 1;
+}
+
+/* Job Cards on Landing Page */
+.landing-job-card {
+  background: #ffffff;
+  border-radius: 18px;
+  border: 1px solid #e2e8f0;
+  padding: 1.5rem;
+  box-shadow: 0 4px 14px rgba(15, 23, 42, 0.04);
+  transition: all 0.25s ease;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+
+.landing-job-card:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 16px 35px rgba(13, 71, 161, 0.1);
+  border-color: #93c5fd;
+}
+
+.job-company-avatar {
+  width: 48px;
+  height: 48px;
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.25rem;
+  font-weight: 700;
+  color: #ffffff;
+  flex-shrink: 0;
+}
+
+.job-posisi-title {
+  font-size: 1.15rem;
+  font-weight: 700;
+  color: #0f172a;
+  line-height: 1.35;
+  margin-bottom: 0.25rem;
+}
+
+.job-company-title {
+  font-size: 0.9rem;
+  color: #475569;
+  font-weight: 600;
+}
+
+.job-badge-tag {
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  color: #475569;
+  font-size: 0.78rem;
+  font-weight: 600;
+  padding: 0.25rem 0.65rem;
+  border-radius: 6px;
+}
+
+.job-salary-text {
+  font-size: 0.98rem;
+  font-weight: 700;
+  color: #16a34a;
+}
+
+/* Workflow Step Cards */
+.workflow-card {
+  background: #ffffff;
+  border-radius: 18px;
+  border: 1px solid #edf2f7;
+  padding: 2rem 1.5rem;
+  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.03);
+  text-align: center;
+  height: 100%;
+  position: relative;
+  transition: transform 0.2s ease;
+}
+
+.workflow-card:hover {
+  transform: translateY(-4px);
+}
+
+.workflow-number {
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, var(--primary), var(--primary-light));
+  color: white;
+  font-size: 1.2rem;
+  font-weight: 800;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0 auto 1.25rem auto;
+  box-shadow: 0 6px 16px rgba(13, 71, 161, 0.25);
+}
+
+/* CTA Banner */
+.landing-cta-banner {
+  background: radial-gradient(circle at 10% 20%, rgba(56, 189, 248, 0.2) 0%, transparent 40%),
+              radial-gradient(circle at 90% 80%, rgba(25, 118, 210, 0.25) 0%, transparent 50%),
+              linear-gradient(135deg, #071f45 0%, #0d47a1 55%, #0284c7 100%);
+  border-radius: 24px;
+  padding: 3.8rem 2.5rem;
+  color: #ffffff;
+  box-shadow: 0 20px 45px rgba(13, 71, 161, 0.22);
+}
+
+/* Rich Footer */
+.landing-footer {
+  background: #08162b;
+  color: #94a3b8;
+  padding: 4.5rem 0 2.5rem 0;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.footer-brand {
+  font-size: 1.35rem;
+  font-weight: 800;
+  color: #ffffff;
+  letter-spacing: 0.5px;
+}
+
+.footer-heading {
+  font-size: 1rem;
+  font-weight: 700;
+  color: #ffffff;
+  margin-bottom: 1.2rem;
+  letter-spacing: 0.3px;
+}
+
+.footer-link-list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+.footer-link-list li {
+  margin-bottom: 0.65rem;
+}
+
+.footer-link-list a {
+  color: #94a3b8;
+  text-decoration: none;
+  font-size: 0.92rem;
+  transition: all 0.2s ease;
+  display: inline-block;
+}
+
+.footer-link-list a:hover {
+  color: #38bdf8;
+  transform: translateX(3px);
+}
+
+.footer-bottom-bar {
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+  padding-top: 2rem;
+  margin-top: 3.5rem;
+  font-size: 0.88rem;
+  color: #64748b;
+}
+
+@media (max-width: 991.98px) {
+  .landing-hero {
+    padding: 3.5rem 0 5.5rem 0;
+  }
+  .landing-stats-container {
+    margin-top: -2.5rem;
+  }
+  .landing-cta-banner {
+    padding: 2.5rem 1.5rem;
+  }
+}
+

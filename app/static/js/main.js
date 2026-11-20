@@ -57,13 +57,34 @@ document.addEventListener('DOMContentLoaded', function() {
     };
 
     // 5. Active sidebar link highlighting
-    const currentPath = window.location.pathname;
-    document.querySelectorAll('.sidebar-nav .nav-link').forEach(function(link) {
+    const currentPath = window.location.pathname.replace(/\/+$/, '') || '/';
+    const navLinks = Array.from(document.querySelectorAll('.sidebar-nav .nav-link'));
+    let exactMatch = null;
+    let bestPrefixMatch = null;
+    let maxPrefixLength = 0;
+
+    navLinks.forEach(function(link) {
+        link.classList.remove('active');
         const href = link.getAttribute('href');
-        if (href === currentPath || (href !== '/' && currentPath.startsWith(href))) {
-            link.classList.add('active');
+        if (!href) return;
+
+        const rawPath = href.split('?')[0].split('#')[0];
+        const cleanHref = rawPath.replace(/\/+$/, '') || '/';
+
+        if (cleanHref === currentPath) {
+            exactMatch = link;
+        } else if (cleanHref !== '/' && currentPath.startsWith(cleanHref + '/')) {
+            if (cleanHref.length > maxPrefixLength) {
+                maxPrefixLength = cleanHref.length;
+                bestPrefixMatch = link;
+            }
         }
     });
+
+    const activeLink = exactMatch || bestPrefixMatch;
+    if (activeLink) {
+        activeLink.classList.add('active');
+    }
 
     // 6. Tooltip initialization
     var tooltipTriggerList = [].slice.call(document.querySelectorAll('[data-bs-toggle="tooltip"]'));
@@ -85,6 +106,44 @@ document.addEventListener('DOMContentLoaded', function() {
             closeSidebar();
         }
     });
+
+    // 8b. Landing page job modal dynamic populator
+    const modalLoker = document.getElementById('modalLowonganDetail');
+    if (modalLoker) {
+        modalLoker.addEventListener('show.bs.modal', function(event) {
+            const button = event.relatedTarget;
+            if (!button) return;
+
+            const posisi = button.getAttribute('data-posisi') || '-';
+            const perusahaan = button.getAttribute('data-perusahaan') || '-';
+            const lokasi = button.getAttribute('data-lokasi') || '-';
+            const pendidikan = button.getAttribute('data-pendidikan') || '-';
+            const gaji = button.getAttribute('data-gaji') || '-';
+            const kebutuhan = button.getAttribute('data-kebutuhan') || '-';
+            const deadline = button.getAttribute('data-deadline') || '-';
+            const deskripsi = button.getAttribute('data-deskripsi') || 'Tidak ada rincian deskripsi tambahan.';
+            const url = button.getAttribute('data-url') || '#';
+
+            const setText = (id, val) => {
+                const el = modalLoker.querySelector(id);
+                if (el) el.textContent = val;
+            };
+
+            setText('#modalLokerPosisi', posisi);
+            setText('#modalLokerPerusahaan', perusahaan);
+            setText('#modalLokerLokasi', lokasi);
+            setText('#modalLokerPendidikan', pendidikan);
+            setText('#modalLokerGaji', gaji);
+            setText('#modalLokerKebutuhan', kebutuhan);
+            setText('#modalLokerDeadline', deadline);
+
+            const elDesk = modalLoker.querySelector('#modalLokerDeskripsi');
+            if (elDesk) elDesk.textContent = deskripsi;
+
+            const elBtn = modalLoker.querySelector('#modalLokerBtnLamar');
+            if (elBtn) elBtn.setAttribute('href', url);
+        });
+    }
 
     // 9. Real-time Notification Polling & Live Toast
     const navNotifBadge = document.getElementById('navNotifBadge');

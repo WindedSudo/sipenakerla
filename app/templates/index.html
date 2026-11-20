@@ -1,0 +1,866 @@
+{% extends "base.html" %}
+
+{% block title %}Beranda - Portal Ketenagakerjaan Kabupaten Lamongan{% endblock %}
+
+{% block main_class %}main-landing p-0{% endblock %}
+
+{% block content %}
+<!-- ========================================================
+     HERO SECTION
+     ======================================================== -->
+<section class="landing-hero" id="beranda">
+    <div class="container">
+        <div class="row align-items-center g-5">
+            <div class="col-lg-7">
+                <div class="hero-badge-pill mb-3">
+                    <i class="bi bi-shield-fill-check text-warning"></i>
+                    <span>Dinas Tenaga Kerja Kabupaten Lamongan</span>
+                </div>
+
+                <h1 class="hero-title mb-3">
+                    Wujudkan Karir Impian &amp; Temukan <span class="hero-title-highlight">Talenta Terbaik</span> di
+                    Lamongan
+                </h1>
+
+                <p class="hero-subtitle mb-4">
+                    Portal terpadu Disnaker Kabupaten Lamongan untuk pendataan tenaga kerja, pencocokan cerdas berbobot
+                    keahlian &amp; portofolio, serta penempatan kerja resmi yang transparan.
+                </p>
+
+                {% if current_user.is_authenticated %}
+                <!-- Personalized Welcome Card for Logged-in User -->
+                <div class="card bg-white bg-opacity-15 border-0 rounded-4 p-3 text-white mb-4 shadow-sm"
+                    style="backdrop-filter: blur(8px);">
+                    <div class="d-flex flex-wrap align-items-center justify-content-between gap-3">
+                        <div class="d-flex align-items-center gap-3">
+                            <div class="avatar-circle avatar-lg bg-warning text-dark fw-bold fs-4">{{
+                                current_user.nama[0]|upper }}</div>
+                            <div>
+                                <h6 class="mb-0 fw-bold fs-5">Halo, {{ current_user.nama }}!</h6>
+                                <span class="small opacity-90">Login sebagai <strong class="text-warning">{{
+                                        current_user.role|replace('_', ' ')|title }}</strong></span>
+                            </div>
+                        </div>
+                        <a href="{% if current_user.role == 'admin' %}{{ url_for('admin.dashboard') }}{% elif current_user.role == 'perusahaan' %}{{ url_for('perusahaan.dashboard') }}{% else %}{{ url_for('pencari.dashboard') }}{% endif %}"
+                            class="btn btn-warning text-dark fw-semibold rounded-pill px-4 shadow-sm">
+                            <i class="bi bi-speedometer2 me-1"></i>Buka Dashboard Saya
+                        </a>
+                    </div>
+                </div>
+                {% endif %}
+
+                <!-- Search Box -->
+                <div class="hero-search-card">
+                    <form action="{{ url_for('auth.index') }}#lowongan" method="GET" class="row g-2">
+                        <div class="col-md-5">
+                            <label class="form-label small text-muted mb-1 fw-semibold"><i
+                                    class="bi bi-search me-1 text-primary"></i>Kata Kunci Lowongan</label>
+                            <input type="text" name="q" value="{{ q }}" class="form-control"
+                                placeholder="Posisi, skill, perusahaan...">
+                        </div>
+                        <div class="col-md-3 col-sm-6">
+                            <label class="form-label small text-muted mb-1 fw-semibold"><i
+                                    class="bi bi-mortarboard me-1 text-primary"></i>Pendidikan</label>
+                            <select name="pendidikan" class="form-select">
+                                <option value="">Semua Jenjang</option>
+                                <option value="SMP" {% if pendidikan=='SMP' %}selected{% endif %}>SMP</option>
+                                <option value="SMA/SMK" {% if pendidikan=='SMA/SMK' %}selected{% endif %}>SMA / SMK
+                                </option>
+                                <option value="D3" {% if pendidikan=='D3' %}selected{% endif %}>D3</option>
+                                <option value="D4/S1" {% if pendidikan=='D4/S1' %}selected{% endif %}>D4 / S1</option>
+                                <option value="S2" {% if pendidikan=='S2' %}selected{% endif %}>S2</option>
+                            </select>
+                        </div>
+                        <div class="col-md-4 col-sm-6">
+                            <label class="form-label small text-muted mb-1 fw-semibold"><i
+                                    class="bi bi-geo-alt me-1 text-primary"></i>Kecamatan</label>
+                            <select name="lokasi" class="form-select">
+                                <option value="">Semua Kecamatan</option>
+                                {% for kec in ['Babat', 'Bluluk', 'Brondong', 'Deket', 'Glagah', 'Kalitengah',
+                                'Karangbinangun', 'Karanggeneng', 'Kedungpring', 'Kembangbahu', 'Lamongan', 'Laren',
+                                'Maduran', 'Mantup', 'Modo', 'Ngimbang', 'Paciran', 'Pucuk', 'Sambeng', 'Sarirejo',
+                                'Sekaran', 'Solokuro', 'Sugio', 'Sukodadi', 'Sukorame', 'Tikung', 'Turi'] %}
+                                <option value="{{ kec }}" {% if lokasi==kec %}selected{% endif %}>{{ kec }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div class="col-12 mt-3 d-flex flex-wrap align-items-center justify-content-between gap-2">
+                            <div class="d-flex flex-wrap align-items-center gap-1 small">
+                                <span class="text-muted me-1 fw-medium">Populer:</span>
+                                <a href="{{ url_for('auth.index', q='Administrasi') }}#lowongan"
+                                    class="quick-pill">Administrasi</a>
+                                <a href="{{ url_for('auth.index', q='Operator') }}#lowongan"
+                                    class="quick-pill">Operator</a>
+                                <a href="{{ url_for('auth.index', q='Marketing') }}#lowongan"
+                                    class="quick-pill">Marketing</a>
+                                <a href="{{ url_for('auth.index', q='IT') }}#lowongan" class="quick-pill">IT &amp;
+                                    Data</a>
+                                <a href="{{ url_for('auth.index', q='Teknik') }}#lowongan" class="quick-pill">Teknik</a>
+                            </div>
+                            <button type="submit" class="hero-search-btn ms-auto">
+                                <i class="bi bi-search me-1"></i>Cari Lowongan
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Hero Right Column Graphic -->
+            <div class="col-lg-5 d-none d-lg-block">
+                <div class="hero-glass-card">
+                    <div
+                        class="d-flex align-items-center justify-content-between pb-3 mb-3 border-bottom border-white border-opacity-20">
+                        <div class="d-flex align-items-center gap-2">
+                            <i class="bi bi-stars text-warning fs-4"></i>
+                            <span class="fw-bold fs-6">Sistem Unggulan SI-PENAKERLA</span>
+                        </div>
+                        <span
+                            class="badge bg-success bg-opacity-25 text-success-light border border-success border-opacity-25 rounded-pill px-2 py-1 small">Aktif</span>
+                    </div>
+
+                    <div class="hero-feature-item">
+                        <div class="hero-feature-icon bg-info bg-opacity-20 text-info">
+                            <i class="bi bi-bullseye"></i>
+                        </div>
+                        <div>
+                            <div class="fw-bold small">Rule-Based Matching</div>
+                            <div class="text-white-50" style="font-size: 0.8rem;">Skill 45%, Pendidikan 30%, Lokasi 15%,
+                                Pengalaman 10%</div>
+                        </div>
+                    </div>
+
+                    <div class="hero-feature-item">
+                        <div class="hero-feature-icon bg-warning bg-opacity-20 text-warning">
+                            <i class="bi bi-patch-check-fill"></i>
+                        </div>
+                        <div>
+                            <div class="fw-bold small">Perusahaan Terverifikasi Resmi</div>
+                            <div class="text-white-50" style="font-size: 0.8rem;">Divalidasi langsung oleh tim pengawas
+                                Disnaker Lamongan</div>
+                        </div>
+                    </div>
+
+                    <div class="hero-feature-item">
+                        <div class="hero-feature-icon bg-success bg-opacity-20 text-success">
+                            <i class="bi bi-file-earmark-person-fill"></i>
+                        </div>
+                        <div>
+                            <div class="fw-bold small">CV Builder &amp; Portofolio Digital</div>
+                            <div class="text-white-50" style="font-size: 0.8rem;">Format terstandar langsung dari
+                                riwayat akun pencari kerja</div>
+                        </div>
+                    </div>
+
+                    <div class="hero-feature-item mb-0">
+                        <div class="hero-feature-icon bg-primary bg-opacity-25 text-white">
+                            <i class="bi bi-robot"></i>
+                        </div>
+                        <div>
+                            <div class="fw-bold small">Asisten Karir AI 24/7</div>
+                            <div class="text-white-50" style="font-size: 0.8rem;">Konsultasi persiapan kerja &amp; FAQ
+                                terintegrasi</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+
+<!-- ========================================================
+     STATS SECTION (COUNTER)
+     ======================================================== -->
+<section class="landing-stats-container" id="statistik">
+    <div class="container">
+        <div class="row g-3">
+            <div class="col-6 col-lg-3">
+                <div class="stat-box">
+                    <div class="stat-box-icon bg-primary-subtle text-primary">
+                        <i class="bi bi-briefcase-fill"></i>
+                    </div>
+                    <div class="stat-number">{{ total_lowongan }}</div>
+                    <div class="stat-label">Lowongan Aktif</div>
+                    <p class="stat-desc">Peluang kerja siap dilamar di Lamongan</p>
+                </div>
+            </div>
+
+            <div class="col-6 col-lg-3">
+                <div class="stat-box">
+                    <div class="stat-box-icon bg-success-subtle text-success">
+                        <i class="bi bi-buildings-fill"></i>
+                    </div>
+                    <div class="stat-number">{{ total_perusahaan }}</div>
+                    <div class="stat-label">Perusahaan Mitra</div>
+                    <p class="stat-desc">Instansi terverifikasi Disnaker Lamongan</p>
+                </div>
+            </div>
+
+            <div class="col-6 col-lg-3">
+                <div class="stat-box">
+                    <div class="stat-box-icon bg-info-subtle text-info">
+                        <i class="bi bi-people-fill"></i>
+                    </div>
+                    <div class="stat-number">{{ total_pencari }}</div>
+                    <div class="stat-label">Pencari Kerja</div>
+                    <p class="stat-desc">Talenta lokal terdata dengan keahlian</p>
+                </div>
+            </div>
+
+            <div class="col-6 col-lg-3">
+                <div class="stat-box">
+                    <div class="stat-box-icon bg-warning-subtle text-warning">
+                        <i class="bi bi-person-check-fill"></i>
+                    </div>
+                    <div class="stat-number">{{ total_penempatan }}</div>
+                    <div class="stat-label">Tenaga Kerja Terserap</div>
+                    <p class="stat-desc">Penempatan kerja sukses tercatat resmi</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+
+<!-- ========================================================
+     FITUR UNGGULAN SECTION
+     ======================================================== -->
+<section class="landing-section" id="fitur">
+    <div class="container">
+        <div class="text-center mb-5">
+            <span class="section-tag">Inovasi Layanan</span>
+            <h2 class="section-title">Solusi Terpadu Ketenagakerjaan Modern</h2>
+            <p class="section-desc">
+                Dirancang khusus untuk mendukung masyarakat Kabupaten Lamongan memperoleh pekerjaan layak dan membantu
+                dunia usaha menemukan kandidat berkompeten.
+            </p>
+        </div>
+
+        <div class="row g-4">
+            <div class="col-md-6 col-lg-4">
+                <div class="feature-card">
+                    <div class="feature-icon-box bg-primary-subtle text-primary">
+                        <i class="bi bi-bullseye"></i>
+                    </div>
+                    <h4>Pencocokan Cerdas (Rule-Based)</h4>
+                    <p>
+                        Algoritma pembobotan otomatis menghitung persentase kecocokan profil Anda berdasarkan keahlian
+                        (45%), pendidikan (30%), domisili lokasi (15%), dan pengalaman (10%).
+                    </p>
+                </div>
+            </div>
+
+            <div class="col-md-6 col-lg-4">
+                <div class="feature-card">
+                    <div class="feature-icon-box bg-success-subtle text-success">
+                        <i class="bi bi-file-earmark-person"></i>
+                    </div>
+                    <h4>CV Builder &amp; Portofolio Digital</h4>
+                    <p>
+                        Susun CV berstandar profesional secara instan dengan mengintegrasikan keahlian terstruktur,
+                        riwayat pekerjaan, dan portofolio proyek karya nyata Anda.
+                    </p>
+                </div>
+            </div>
+
+            <div class="col-md-6 col-lg-4">
+                <div class="feature-card">
+                    <div class="feature-icon-box bg-info-subtle text-info">
+                        <i class="bi bi-robot"></i>
+                    </div>
+                    <h4>Asisten Karir Virtual</h4>
+                    <p>
+                        Tanya jawab 24 jam seputar persiapan karir, panduan wawancara, rekomendasi pelatihan BLK, serta
+                        FAQ resmi Disnaker berbasis AI cerdas.
+                    </p>
+                </div>
+            </div>
+
+            <div class="col-md-6 col-lg-4">
+                <div class="feature-card">
+                    <div class="feature-icon-box bg-warning-subtle text-warning">
+                        <i class="bi bi-shield-check"></i>
+                    </div>
+                    <h4>Verifikasi Legalitas Resmi</h4>
+                    <p>
+                        Setiap akun perusahaan ditinjau dan divalidasi langsung oleh admin Disnaker Lamongan, melindungi
+                        pelamar dari lowongan kerja fiktif atau penipuan.
+                    </p>
+                </div>
+            </div>
+
+            <div class="col-md-6 col-lg-4">
+                <div class="feature-card">
+                    <div class="feature-icon-box bg-danger-subtle text-danger">
+                        <i class="bi bi-cloud-arrow-down"></i>
+                    </div>
+                    <h4>Agregator Lowongan Eksternal</h4>
+                    <p>
+                        Pantau bursa kerja terpercaya dari sumber RSS/Atom publik yang disinkronisasi berkala oleh
+                        Disnaker untuk opsi karir yang lebih luas.
+                    </p>
+                </div>
+            </div>
+
+            <div class="col-md-6 col-lg-4">
+                <div class="feature-card">
+                    <div class="feature-icon-box bg-secondary-subtle text-secondary">
+                        <i class="bi bi-graph-up-arrow"></i>
+                    </div>
+                    <h4>Penempatan Transparan &amp; Akurat</h4>
+                    <p>
+                        Setiap penerimaan kerja terintegrasi dengan pencatatan penempatan resmi daerah, mendukung
+                        transparansi serapan tenaga kerja di Lamongan.
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+
+<!-- ========================================================
+     LOWONGAN TERBARU SECTION
+     ======================================================== -->
+<section class="landing-section bg-light" id="lowongan">
+    <div class="container">
+        <div class="d-flex flex-wrap align-items-end justify-content-between mb-4 gap-3">
+            <div>
+                <span class="section-tag">Peluang Karir Terbaru</span>
+                <h2 class="section-title mb-1">Lowongan Kerja Terpilih di Lamongan</h2>
+                <p class="text-muted mb-0">Temukan posisi yang sesuai dengan kompetensi dan kualifikasi pendidikan Anda.
+                </p>
+            </div>
+
+            {% if not current_user.is_authenticated %}
+            <a href="{{ url_for('auth.register') }}" class="btn btn-outline-primary rounded-pill px-4 fw-semibold">
+                <i class="bi bi-person-plus me-1"></i>Daftar untuk Melamar
+            </a>
+            {% else %}
+            {% if current_user.role == 'pencari_kerja' %}
+            <a href="{{ url_for('pencari.lowongan') }}" class="btn btn-primary rounded-pill px-4 fw-semibold">
+                <i class="bi bi-grid me-1"></i>Buka Semua Lowongan
+            </a>
+            {% endif %}
+            {% endif %}
+        </div>
+
+        {% if has_filter %}
+        <div class="alert alert-info alert-dismissible fade show d-flex align-items-center justify-content-between mb-4 rounded-3"
+            role="alert">
+            <div>
+                <i class="bi bi-funnel-fill me-2"></i>
+                Menampilkan hasil filter:
+                {% if q %}<strong>"{{ q }}"</strong>{% endif %}
+                {% if pendidikan %}<span class="badge bg-secondary ms-1">Pendidikan: {{ pendidikan }}</span>{% endif %}
+                {% if lokasi %}<span class="badge bg-secondary ms-1">Kecamatan: {{ lokasi }}</span>{% endif %}
+            </div>
+            <a href="{{ url_for('auth.index') }}#lowongan" class="btn btn-sm btn-outline-primary rounded-pill px-3">
+                <i class="bi bi-arrow-clockwise me-1"></i>Reset Filter
+            </a>
+        </div>
+        {% endif %}
+
+        {% if lowongan_list %}
+        <div class="row g-4">
+            {% for l in lowongan_list %}
+            <div class="col-md-6 col-lg-4">
+                <div class="landing-job-card">
+                    <div>
+                        <!-- Header Card -->
+                        <div class="d-flex align-items-start gap-3 mb-3">
+                            <div class="job-company-avatar"
+                                style="background: linear-gradient(135deg, hsl({{ (loop.index0 * 55) % 360 }}, 70%, 45%), hsl({{ (loop.index0 * 55 + 40) % 360 }}, 70%, 35%));">
+                                {{ l.nama_perusahaan[0]|upper if l.nama_perusahaan else 'P' }}
+                            </div>
+                            <div class="flex-grow-1 overflow-hidden">
+                                <h3 class="job-posisi-title text-truncate" title="{{ l.posisi }}">{{ l.posisi }}</h3>
+                                <div class="job-company-title text-truncate d-flex align-items-center gap-1">
+                                    <span class="text-truncate" title="{{ l.nama_perusahaan }}">{{ l.nama_perusahaan
+                                        }}</span>
+                                    <i class="bi bi-patch-check-fill text-primary"
+                                        title="Perusahaan Terverifikasi Disnaker"></i>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Tags / Badges -->
+                        <div class="d-flex flex-wrap gap-1 mb-3">
+                            <span class="job-badge-tag"><i class="bi bi-geo-alt me-1 text-danger"></i>{{ l.lokasi
+                                }}</span>
+                            <span class="job-badge-tag"><i class="bi bi-mortarboard me-1 text-primary"></i>{{
+                                l.pendidikan }}</span>
+                            <span class="job-badge-tag"><i class="bi bi-people me-1 text-info"></i>{{ l.jumlah_kebutuhan
+                                }} org</span>
+                        </div>
+
+                        <!-- Gaji & Deadline -->
+                        <div
+                            class="d-flex align-items-center justify-content-between mb-3 py-2 px-3 rounded-3 bg-light border">
+                            <div>
+                                <span class="d-block text-muted" style="font-size: 0.72rem;">ESTIMASI GAJI</span>
+                                <span class="job-salary-text">
+                                    {% if l.gaji and l.gaji > 0 %}
+                                    Rp {{ "{:,.0f}".format(l.gaji).replace(',', '.') }}
+                                    {% else %}
+                                    Kompetitif
+                                    {% endif %}
+                                </span>
+                            </div>
+                            <div class="text-end">
+                                <span class="d-block text-muted" style="font-size: 0.72rem;">BATAS LAMARAN</span>
+                                <span class="badge bg-warning-subtle text-warning-emphasis fw-semibold"
+                                    style="font-size: 0.75rem;">
+                                    <i class="bi bi-clock me-1"></i>{{ l.deadline }}
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Footer Action -->
+                    <div class="d-flex align-items-center gap-2 pt-2 border-top">
+                        <button type="button" class="btn btn-outline-primary btn-sm rounded-pill w-100 fw-semibold"
+                            data-bs-toggle="modal" data-bs-target="#modalLowonganDetail" data-posisi="{{ l.posisi }}"
+                            data-perusahaan="{{ l.nama_perusahaan }}" data-lokasi="{{ l.lokasi }}"
+                            data-pendidikan="{{ l.pendidikan }}"
+                            data-gaji="{% if l.gaji and l.gaji > 0 %}Rp {{ '{:,.0f}'.format(l.gaji).replace(',', '.') }}{% else %}Gaji Kompetitif{% endif %}"
+                            data-kebutuhan="{{ l.jumlah_kebutuhan }} Orang" data-deadline="{{ l.deadline }}"
+                            data-deskripsi="{{ l.deskripsi }}"
+                            data-url="{{ url_for('pencari.lowongan_detail', id=l.id) }}">
+                            <i class="bi bi-eye me-1"></i>Lihat Detail
+                        </button>
+
+                        <a href="{{ url_for('pencari.lowongan_detail', id=l.id) }}"
+                            class="btn btn-primary btn-sm rounded-pill px-3 fw-semibold">
+                            Lamar
+                        </a>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+
+        <div class="text-center mt-5">
+            {% if current_user.is_authenticated and current_user.role == 'pencari_kerja' %}
+            <a href="{{ url_for('pencari.lowongan') }}" class="btn btn-primary btn-lg rounded-pill px-5 shadow-sm">
+                Lihat Semua Lowongan di Dashboard <i class="bi bi-arrow-right ms-2"></i>
+            </a>
+            {% else %}
+            <a href="{{ url_for('auth.register') }}" class="btn btn-primary btn-lg rounded-pill px-5 shadow-sm">
+                Daftar Sekarang untuk Melamar <i class="bi bi-arrow-right ms-2"></i>
+            </a>
+            {% endif %}
+        </div>
+
+        {% else %}
+        <div class="text-center py-5 bg-white rounded-4 border shadow-sm">
+            <i class="bi bi-inbox text-muted display-4 d-block mb-3"></i>
+            <h5 class="fw-bold text-dark">Tidak Ada Lowongan yang Sesuai</h5>
+            <p class="text-muted mb-3">Coba ubah kata kunci pencarian atau reset filter untuk melihat lowongan lainnya.
+            </p>
+            <a href="{{ url_for('auth.index') }}#lowongan" class="btn btn-outline-primary rounded-pill px-4">
+                <i class="bi bi-arrow-clockwise me-1"></i>Tampilkan Semua Lowongan
+            </a>
+        </div>
+        {% endif %}
+    </div>
+</section>
+
+
+<!-- ========================================================
+     ALUR LAYANAN / CARA KERJA SECTION
+     ======================================================== -->
+<section class="landing-section" id="alur">
+    <div class="container">
+        <div class="text-center mb-5">
+            <span class="section-tag">Panduan Ringkas</span>
+            <h2 class="section-title">Bagaimana Cara Kerjanya?</h2>
+            <p class="section-desc">Alur transparan dan mudah diikuti baik bagi para pencari kerja maupun perusahaan
+                pemberi kerja.</p>
+        </div>
+
+        <!-- Tab Nav -->
+        <ul class="nav nav-pills justify-content-center mb-5 gap-2" id="alurTab" role="tablist">
+            <li class="nav-item" role="presentation">
+                <button class="nav-link active rounded-pill px-4 py-2 fw-semibold" id="pencari-tab"
+                    data-bs-toggle="pill" data-bs-target="#tabPencari" type="button" role="tab">
+                    <i class="bi bi-person me-2"></i>Untuk Pencari Kerja
+                </button>
+            </li>
+            <li class="nav-item" role="presentation">
+                <button class="nav-link rounded-pill px-4 py-2 fw-semibold" id="perusahaan-tab" data-bs-toggle="pill"
+                    data-bs-target="#tabPerusahaan" type="button" role="tab">
+                    <i class="bi bi-building me-2"></i>Untuk Perusahaan
+                </button>
+            </li>
+        </ul>
+
+        <div class="tab-content" id="alurTabContent">
+            <!-- Tab Pencari Kerja -->
+            <div class="tab-pane fade show active" id="tabPencari" role="tabpanel">
+                <div class="row g-4">
+                    <div class="col-md-4">
+                        <div class="workflow-card">
+                            <div class="workflow-number">1</div>
+                            <h5 class="fw-bold mb-2">Daftar &amp; Lengkapi Profil</h5>
+                            <p class="text-muted small mb-0">
+                                Buat akun gratis, isi data diri, tambahkan keahlian teknis (skill), pengalaman kerja,
+                                dan portofolio proyek Anda.
+                            </p>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="workflow-card">
+                            <div class="workflow-number">2</div>
+                            <h5 class="fw-bold mb-2">Cek Kecocokan &amp; Lamar</h5>
+                            <p class="text-muted small mb-0">
+                                Sistem otomatis menghitung skor kecocokan profil Anda dengan kualifikasi lowongan. Lamar
+                                posisi terbaik hanya dengan 1 klik.
+                            </p>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="workflow-card">
+                            <div class="workflow-number">3</div>
+                            <h5 class="fw-bold mb-2">Seleksi &amp; Penempatan Resmi</h5>
+                            <p class="text-muted small mb-0">
+                                Pantau status lamaran secara real-time. Jika diterima, status Anda otomatis tercatat
+                                dalam penempatan kerja resmi Disnaker.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tab Perusahaan -->
+            <div class="tab-pane fade" id="tabPerusahaan" role="tabpanel">
+                <div class="row g-4">
+                    <div class="col-md-4">
+                        <div class="workflow-card">
+                            <div class="workflow-number">1</div>
+                            <h5 class="fw-bold mb-2">Registrasi &amp; Verifikasi Disnaker</h5>
+                            <p class="text-muted small mb-0">
+                                Daftarkan instansi perusahaan Anda. Tim Disnaker Lamongan akan memvalidasi legalitas
+                                untuk menjamin keamanan bersama.
+                            </p>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="workflow-card">
+                            <div class="workflow-number">2</div>
+                            <h5 class="fw-bold mb-2">Pasang Lowongan Pekerjaan</h5>
+                            <p class="text-muted small mb-0">
+                                Tentukan kualifikasi posisi, jenjang pendidikan, keahlian yang dibutuhkan, batas
+                                deadline, serta tawaran kompensasi.
+                            </p>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="workflow-card">
+                            <div class="workflow-number">3</div>
+                            <h5 class="fw-bold mb-2">Seleksi CV &amp; Terima Talenta</h5>
+                            <p class="text-muted small mb-0">
+                                Tinjau ringkasan CV, skor kecocokan, dan portofolio pelamar. Terima kandidat terbaik
+                                langsung di dashboard perusahaan Anda.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+
+<!-- ========================================================
+     NILAI & KOMITMEN DISNAKER SECTION
+     ======================================================== -->
+<section class="landing-section bg-light" id="tentang">
+    <div class="container">
+        <div class="row align-items-center g-5">
+            <div class="col-lg-6">
+                <span class="section-tag">Tentang Layanan Kami</span>
+                <h2 class="section-title">Pelayanan Ketenagakerjaan Prima untuk Lamongan Megilan</h2>
+                <p class="text-muted mb-4">
+                    Dinas Tenaga Kerja Kabupaten Lamongan berkomitmen menyediakan layanan pendataan, pelatihan, dan
+                    penempatan tenaga kerja yang inklusif, akuntabel, dan bebas dari pungutan liar.
+                </p>
+
+                <div class="d-flex align-items-start gap-3 mb-3">
+                    <div class="bg-success-subtle text-success p-2 rounded-circle fs-5 d-flex align-items-center justify-content-center"
+                        style="width:40px;height:40px;">
+                        <i class="bi bi-cash-stack"></i>
+                    </div>
+                    <div>
+                        <h6 class="fw-bold mb-1">100% Gratis Tanpa Pungli</h6>
+                        <p class="text-muted small mb-0">Seluruh proses registrasi, pendaftaran lowongan, dan lamaran
+                            pekerjaan tidak dipungut biaya apapun.</p>
+                    </div>
+                </div>
+
+                <div class="d-flex align-items-start gap-3 mb-3">
+                    <div class="bg-primary-subtle text-primary p-2 rounded-circle fs-5 d-flex align-items-center justify-content-center"
+                        style="width:40px;height:40px;">
+                        <i class="bi bi-shield-check"></i>
+                    </div>
+                    <div>
+                        <h6 class="fw-bold mb-1">Perlindungan Hak Tenaga Kerja</h6>
+                        <p class="text-muted small mb-0">Perusahaan yang terdaftar diawasi ketaatan normatifnya guna
+                            menjamin hak dan keselamatan pekerja.</p>
+                    </div>
+                </div>
+
+                <div class="d-flex align-items-start gap-3">
+                    <div class="bg-warning-subtle text-warning p-2 rounded-circle fs-5 d-flex align-items-center justify-content-center"
+                        style="width:40px;height:40px;">
+                        <i class="bi bi-tools"></i>
+                    </div>
+                    <div>
+                        <h6 class="fw-bold mb-1">Sinergi Pelatihan BLK Lamongan</h6>
+                        <p class="text-muted small mb-0">Terhubung dengan program pelatihan kompetensi Balai Latihan
+                            Kerja (BLK) untuk peningkatan daya saing talenta lokal.</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-lg-6">
+                <div class="card border-0 shadow-lg rounded-4 overflow-hidden">
+                    <div class="card-body p-4 p-md-5 bg-white">
+                        <div class="d-flex align-items-center gap-3 mb-4">
+                            <i class="bi bi-geo-alt-fill text-danger fs-1"></i>
+                            <div>
+                                <h5 class="fw-bold mb-0">Dinas Tenaga Kerja Kab. Lamongan</h5>
+                                <span class="text-muted small">Pemerintah Kabupaten Lamongan, Jawa Timur</span>
+                            </div>
+                        </div>
+
+                        <ul class="list-unstyled mb-4">
+                            <li class="mb-3 d-flex align-items-center gap-3 text-muted">
+                                <i class="bi bi-building text-primary fs-5"></i>
+                                <span>Jl. Jaksa Agung Suprapto No. 63, Sukorejo, Kec. Lamongan, Kab. Lamongan
+                                    62215</span>
+                            </li>
+                            <li class="mb-3 d-flex align-items-center gap-3 text-muted">
+                                <i class="bi bi-telephone text-primary fs-5"></i>
+                                <span>(0322) 321154</span>
+                            </li>
+                            <li class="mb-3 d-flex align-items-center gap-3 text-muted">
+                                <i class="bi bi-envelope text-primary fs-5"></i>
+                                <span>disnaker@lamongankab.go.id</span>
+                            </li>
+                            <li class="d-flex align-items-center gap-3 text-muted">
+                                <i class="bi bi-clock text-primary fs-5"></i>
+                                <span>Senin – Jumat : 07.30 – 16.00 WIB</span>
+                            </li>
+                        </ul>
+
+                        <a href="https://maps.google.com/?q=Dinas+Tenaga+Kerja+Kabupaten+Lamongan" target="_blank"
+                            rel="noopener noreferrer" class="btn btn-outline-primary rounded-pill w-100 fw-semibold">
+                            <i class="bi bi-map me-1"></i>Buka Lokasi di Google Maps
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+
+<!-- ========================================================
+     CTA BANNER SECTION
+     ======================================================== -->
+<section class="landing-section py-4">
+    <div class="container">
+        <div class="landing-cta-banner">
+            <div class="row align-items-center g-4 text-center text-lg-start">
+                <div class="col-lg-8">
+                    <h2 class="fw-bold mb-2 fs-1 text-white">Siap Memulai Langkah Karir Anda Hari Ini?</h2>
+                    <p class="text-white-50 mb-0 fs-5">
+                        Bergabunglah dengan ribuan pencari kerja dan puluhan perusahaan terverifikasi di Kabupaten
+                        Lamongan.
+                    </p>
+                </div>
+                <div class="col-lg-4 text-center text-lg-end">
+                    <div class="d-flex flex-column flex-sm-row justify-content-lg-end gap-2">
+                        {% if not current_user.is_authenticated %}
+                        <a href="{{ url_for('auth.register') }}"
+                            class="btn btn-light text-primary btn-lg rounded-pill px-4 fw-bold shadow-sm">
+                            <i class="bi bi-person-plus me-1"></i>Daftar Sekarang
+                        </a>
+                        <a href="{{ url_for('auth.login') }}"
+                            class="btn btn-outline-light btn-lg rounded-pill px-4 fw-semibold">
+                            Masuk
+                        </a>
+                        {% else %}
+                        <a href="{% if current_user.role == 'admin' %}{{ url_for('admin.dashboard') }}{% elif current_user.role == 'perusahaan' %}{{ url_for('perusahaan.dashboard') }}{% else %}{{ url_for('pencari.dashboard') }}{% endif %}"
+                            class="btn btn-light text-primary btn-lg rounded-pill px-4 fw-bold shadow-sm">
+                            <i class="bi bi-speedometer2 me-1"></i>Buka Dashboard Saya
+                        </a>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+
+<!-- ========================================================
+     JOB DETAIL MODAL (BOOTSTRAP)
+     ======================================================== -->
+<div class="modal fade" id="modalLowonganDetail" tabindex="-1" aria-labelledby="modalLowonganDetailLabel"
+    aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-lg">
+        <div class="modal-content border-0 rounded-4 shadow-lg overflow-hidden">
+            <div class="modal-header bg-primary text-white p-4">
+                <div>
+                    <span class="badge bg-white bg-opacity-25 text-white mb-2"
+                        id="modalLokerPendidikan">Pendidikan</span>
+                    <h4 class="modal-title fw-bold" id="modalLokerPosisi">Nama Posisi</h4>
+                    <div class="small opacity-90 d-flex align-items-center gap-1 mt-1">
+                        <i class="bi bi-building"></i>
+                        <span id="modalLokerPerusahaan">Nama Perusahaan</span>
+                        <i class="bi bi-patch-check-fill text-warning ms-1"></i>
+                    </div>
+                </div>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"
+                    aria-label="Close"></button>
+            </div>
+
+            <div class="modal-body p-4">
+                <div class="row g-3 mb-4">
+                    <div class="col-sm-6 col-md-3">
+                        <div class="p-3 bg-light rounded-3 border">
+                            <span class="d-block text-muted small fw-semibold">LOKASI</span>
+                            <span class="fw-bold text-dark" id="modalLokerLokasi">-</span>
+                        </div>
+                    </div>
+                    <div class="col-sm-6 col-md-3">
+                        <div class="p-3 bg-light rounded-3 border">
+                            <span class="d-block text-muted small fw-semibold">GAJI</span>
+                            <span class="fw-bold text-success" id="modalLokerGaji">-</span>
+                        </div>
+                    </div>
+                    <div class="col-sm-6 col-md-3">
+                        <div class="p-3 bg-light rounded-3 border">
+                            <span class="d-block text-muted small fw-semibold">KEBUTUHAN</span>
+                            <span class="fw-bold text-dark" id="modalLokerKebutuhan">-</span>
+                        </div>
+                    </div>
+                    <div class="col-sm-6 col-md-3">
+                        <div class="p-3 bg-light rounded-3 border">
+                            <span class="d-block text-muted small fw-semibold">BATAS LAMARAN</span>
+                            <span class="fw-bold text-danger" id="modalLokerDeadline">-</span>
+                        </div>
+                    </div>
+                </div>
+
+                <h6 class="fw-bold text-dark mb-2">Deskripsi &amp; Persyaratan Pekerjaan:</h6>
+                <div class="p-3 bg-light rounded-3 border mb-3 text-secondary"
+                    style="white-space: pre-wrap; max-height: 250px; overflow-y: auto;" id="modalLokerDeskripsi">
+                    Deskripsi lowongan akan tampil di sini.
+                </div>
+
+                <div class="alert alert-info py-2 px-3 small mb-0 rounded-3">
+                    <i class="bi bi-info-circle-fill me-1"></i>
+                    Untuk mengirim lamaran, pastikan Anda telah memiliki akun <strong>Pencari Kerja</strong> dan
+                    melengkapi profil Anda.
+                </div>
+            </div>
+
+            <div class="modal-footer bg-light p-3 border-top">
+                <button type="button" class="btn btn-outline-secondary rounded-pill px-4"
+                    data-bs-dismiss="modal">Tutup</button>
+                <a href="#" class="btn btn-primary rounded-pill px-4 fw-semibold" id="modalLokerBtnLamar">
+                    <i class="bi bi-send me-1"></i>Lamar Sekarang
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+
+{% block footer %}
+<!-- ========================================================
+     RICH FOOTER
+     ======================================================== -->
+<footer class="landing-footer" id="kontak">
+    <div class="container">
+        <div class="row g-4 justify-content-between">
+            <div class="col-lg-4 col-md-6">
+                <div class="d-flex align-items-center gap-2 mb-3">
+                    <i class="bi bi-briefcase-fill text-warning fs-3"></i>
+                    <span class="footer-brand">SI-PENAKERLA</span>
+                </div>
+                <p class="small text-muted mb-3" style="line-height: 1.65;">
+                    Sistem Informasi Pendataan dan Penempatan Tenaga Kerja Kabupaten Lamongan. Layanan ketenagakerjaan
+                    resmi terpadu untuk mewujudkan Lamongan Megilan yang mandiri dan sejahtera.
+                </p>
+                <div class="d-flex gap-2">
+                    <a href="https://disnaker.lamongankab.go.id" target="_blank" rel="noopener noreferrer"
+                        class="btn btn-sm btn-outline-secondary text-white-50 rounded-circle"
+                        style="width:36px;height:36px;" title="Website Resmi Disnaker Lamongan">
+                        <i class="bi bi-globe"></i>
+                    </a>
+                    <a href="mailto:disnaker@lamongankab.go.id"
+                        class="btn btn-sm btn-outline-secondary text-white-50 rounded-circle"
+                        style="width:36px;height:36px;" title="Email Disnaker">
+                        <i class="bi bi-envelope"></i>
+                    </a>
+                    <a href="tel:0322321154" class="btn btn-sm btn-outline-secondary text-white-50 rounded-circle"
+                        style="width:36px;height:36px;" title="Telepon">
+                        <i class="bi bi-telephone"></i>
+                    </a>
+                </div>
+            </div>
+
+            <div class="col-lg-2 col-md-3 col-6">
+                <h6 class="footer-heading">Navigasi</h6>
+                <ul class="footer-link-list">
+                    <li><a href="#beranda">Beranda</a></li>
+                    <li><a href="#statistik">Statistik Serapan</a></li>
+                    <li><a href="#fitur">Fitur Unggulan</a></li>
+                    <li><a href="#lowongan">Lowongan Kerja</a></li>
+                    <li><a href="#alur">Alur Layanan</a></li>
+                    <li><a href="#tentang">Tentang Disnaker</a></li>
+                </ul>
+            </div>
+
+            <div class="col-lg-2 col-md-3 col-6">
+                <h6 class="footer-heading">Layanan</h6>
+                <ul class="footer-link-list">
+                    <li><a href="{{ url_for('auth.login') }}">Masuk Akun</a></li>
+                    <li><a href="{{ url_for('auth.register') }}">Daftar Pencari Kerja</a></li>
+                    <li><a href="{{ url_for('auth.register') }}">Daftar Perusahaan</a></li>
+                    <li><a href="#lowongan">Cari Lowongan</a></li>
+                </ul>
+            </div>
+
+            <div class="col-lg-4 col-md-6">
+                <h6 class="footer-heading">Kantor Pelayanan</h6>
+                <p class="small text-muted mb-2">
+                    <i class="bi bi-geo-alt me-2 text-warning"></i>Jl. Jaksa Agung Suprapto No. 63, Sukorejo, Kec.
+                    Lamongan, Kab. Lamongan, Jawa Timur 62215
+                </p>
+                <p class="small text-muted mb-2">
+                    <i class="bi bi-telephone me-2 text-warning"></i>(0322) 321154
+                </p>
+                <p class="small text-muted mb-2">
+                    <i class="bi bi-envelope me-2 text-warning"></i>disnaker@lamongankab.go.id
+                </p>
+                <p class="small text-muted mb-0">
+                    <i class="bi bi-clock me-2 text-warning"></i>Senin – Jumat : 07.30 – 16.00 WIB
+                </p>
+            </div>
+        </div>
+
+        <div
+            class="footer-bottom-bar text-center text-md-between d-flex flex-wrap align-items-center justify-content-between gap-2">
+            <span>&copy; 2026 <strong>SI-PENAKERLA</strong> — Dinas Tenaga Kerja Kabupaten Lamongan. Hak cipta
+                dilindungi undang-undang.</span>
+            <span class="text-muted">Lamongan Megilan Berdaya</span>
+        </div>
+    </div>
+</footer>
+{% endblock %}

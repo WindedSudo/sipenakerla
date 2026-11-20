@@ -29,7 +29,7 @@
                         <td>{{ l.posisi }}</td>
                         <td>{{ l.nama_perusahaan }}</td>
                         <td>{{ l.lokasi }}</td>
-                        <td>Rp {{ "{:,.0f}".format(l.gaji).replace(',', '.') }}</td>
+                        <td>Rp {{ "{:,.0f}".format(l.gaji or 0).replace(',', '.') }}</td>
                         <td>{{ l.jumlah_kebutuhan }}</td>
                         <td>{{ l.deadline }}</td>
                         <td class="pe-3">

@@ -6,19 +6,56 @@ from app.db import get_db_connection
 from app.models.user import User
 from app.models.pencari_kerja import PencariKerja
 from app.models.perusahaan import Perusahaan
+from app.models.lowongan import Lowongan
+from app.models.penempatan import Penempatan
 
 auth_bp = Blueprint('auth', __name__)
 
 @auth_bp.route('/')
 def index():
-    if current_user.is_authenticated:
-        if current_user.role == 'admin':
-            return redirect(url_for('admin.dashboard'))
-        elif current_user.role == 'perusahaan':
-            return redirect(url_for('perusahaan.dashboard'))
-        elif current_user.role == 'pencari_kerja':
-            return redirect(url_for('pencari.dashboard'))
-    return redirect(url_for('auth.login'))
+    q = request.args.get('q', '').strip()
+    lokasi = request.args.get('lokasi', '').strip()
+    pendidikan = request.args.get('pendidikan', '').strip()
+
+    total_lowongan = 0
+    total_perusahaan = 0
+    total_pencari = 0
+    total_penempatan = 0
+    lowongan_list = []
+    has_filter = bool(q or lokasi or pendidikan)
+
+    try:
+        total_lowongan = Lowongan.count_by_status('aktif') or Lowongan.count()
+        total_perusahaan = Perusahaan.count_by_status('terverifikasi') or Perusahaan.count()
+        total_pencari = PencariKerja.count()
+        total_penempatan = Penempatan.count()
+
+        lowongan_list = Lowongan.search(
+            posisi=q or None,
+            lokasi=lokasi or None,
+            pendidikan=pendidikan or None,
+            status='aktif',
+            sort_by='deadline_asc'
+        )
+        if not has_filter and len(lowongan_list) > 6:
+            lowongan_list = lowongan_list[:6]
+    except Exception:
+        # Fallback aman jika koneksi database sedang offline/setup
+        pass
+
+    return render_template(
+        'index.html',
+        is_landing=True,
+        total_lowongan=total_lowongan,
+        total_perusahaan=total_perusahaan,
+        total_pencari=total_pencari,
+        total_penempatan=total_penempatan,
+        lowongan_list=lowongan_list,
+        has_filter=has_filter,
+        q=q,
+        lokasi=lokasi,
+        pendidikan=pendidikan
+    )
 
 @auth_bp.route('/login', methods=['GET', 'POST'])
 def login():
