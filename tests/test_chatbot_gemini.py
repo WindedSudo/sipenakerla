@@ -1,4 +1,6 @@
+import io
 import json
+from urllib.error import HTTPError
 from app.utils import chatbot
 
 
@@ -72,3 +74,58 @@ def test_empty_gemini_candidate_falls_back(monkeypatch):
     )
     assert mode == 'faq'
     assert 'Lowongan' in reply
+
+
+def test_gemini_detailed_reports_missing_api_key():
+    reply, mode, warning = chatbot.generate_reply_detailed('hai')
+    assert mode == 'faq'
+    assert 'Gemini belum diaktifkan' in warning
+    assert reply
+
+
+def test_gemini_sends_previous_turns(monkeypatch):
+    captured = {}
+
+    def fake_urlopen(request, timeout):
+        captured['payload'] = json.loads(request.data.decode('utf-8'))
+        return FakeResponse({
+            'candidates': [{'content': {'parts': [{'text': 'Baik, saya bantu.'}]}}]
+        })
+
+    monkeypatch.setattr(chatbot, 'urlopen', fake_urlopen)
+    reply, mode, warning = chatbot.generate_reply_detailed(
+        'Bagaimana memasukkan itu ke CV?',
+        api_key='test-api-key',
+        model='gemini-3.5-flash-lite',
+        history=[
+            {'role': 'user', 'content': 'Saya bisa Python.'},
+            {'role': 'model', 'content': 'Skill Python bisa ditampilkan di CV.'},
+        ],
+    )
+    assert mode == 'ai'
+    assert warning is None
+    assert reply == 'Baik, saya bantu.'
+    contents = captured['payload']['contents']
+    assert contents[0]['role'] == 'user'
+    assert contents[0]['parts'][0]['text'] == 'Saya bisa Python.'
+    assert contents[1]['role'] == 'model'
+    assert contents[2]['parts'][0]['text'] == 'Bagaimana memasukkan itu ke CV?'
+
+
+def test_gemini_quota_error_has_actionable_warning(monkeypatch):
+    error_body = json.dumps({'error': {'message': 'Resource exhausted'}}).encode('utf-8')
+
+    def fake_urlopen(*args, **kwargs):
+        raise HTTPError(
+            'https://generativelanguage.googleapis.com/test',
+            429, 'Too Many Requests', {}, io.BytesIO(error_body)
+        )
+
+    monkeypatch.setattr(chatbot, 'urlopen', fake_urlopen)
+    reply, mode, warning = chatbot.generate_reply_detailed(
+        'tes', api_key='test-api-key', model='gemini-3.5-flash-lite'
+    )
+    assert mode == 'faq'
+    assert reply
+    assert 'Kuota' in warning
+    assert 'Resource exhausted' in warning

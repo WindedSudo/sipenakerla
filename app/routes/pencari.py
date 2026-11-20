@@ -16,7 +16,7 @@ from app.models.lowongan_eksternal import LowonganEksternal
 from app.models.perusahaan import Perusahaan
 from app.models.notifikasi import Notifikasi, like_escape
 from app.utils.matching import get_matched_lowongan, calculate_match_score, explain_match
-from app.utils.chatbot import generate_reply
+from app.utils.chatbot import generate_reply_detailed
 from app.utils.referensi import PENDIDIKAN_VALID, KECAMATAN_LAMONGAN
 from app.utils.waktu import today_wib, tenggat_terlewati
 import re
@@ -510,22 +510,49 @@ def api_asisten_karier():
     if len(message) > 1000:
         return jsonify({'error': 'Pesan maksimal 1.000 karakter.'}), 400
 
-    pencari = PencariKerja.get_by_user_id(current_user.id)
-    profile = {}
-    if pencari:
-        profile = {
-            'pendidikan': pencari.get('pendidikan'),
-            'kecamatan': pencari.get('kecamatan'),
-            'keahlian': Keahlian.get_by_pencari(pencari['id']),
-            'pengalaman': Pengalaman.get_by_pencari(pencari['id'])
-        }
-    reply, mode = generate_reply(
+    raw_history = payload.get('history', [])
+    if raw_history is None:
+        raw_history = []
+    if not isinstance(raw_history, list) or len(raw_history) > 8:
+        return jsonify({'error': 'Riwayat percakapan tidak valid. Muat ulang halaman chat.'}), 400
+    history = []
+    for item in raw_history:
+        if not isinstance(item, dict):
+            continue
+        role = item.get('role')
+        content = item.get('content')
+        if role in ('user', 'model') and isinstance(content, str) and content.strip():
+            history.append({'role': role, 'content': content.strip()[:3000]})
+
+    try:
+        pencari = PencariKerja.get_by_user_id(current_user.id)
+        profile = {}
+        if pencari:
+            profile = {
+                'pendidikan': pencari.get('pendidikan'),
+                'kecamatan': pencari.get('kecamatan'),
+                'keahlian': Keahlian.get_by_pencari(pencari['id']),
+                'pengalaman': Pengalaman.get_by_pencari(pencari['id'])
+            }
+    except Exception:
+        # Pastikan kegagalan database tetap dikirim sebagai JSON ke widget chat.
+        current_app.logger.exception('Gagal membaca data profil untuk Asisten Karier')
+        return jsonify({
+            'error': (
+                'Data profil belum dapat dibaca dari database. Pastikan migrasi '
+                'database/migration_fitur_lanjutan.sql sudah dijalankan pada database '
+                'yang sama dengan DB_NAME di file .env.'
+            )
+        }), 500
+
+    reply, mode, warning = generate_reply_detailed(
         message,
         profile=profile,
         api_key=current_app.config.get('GEMINI_API_KEY'),
-        model=current_app.config.get('GEMINI_MODEL')
+        model=current_app.config.get('GEMINI_MODEL'),
+        history=history
     )
-    return jsonify({'reply': reply, 'mode': mode})
+    return jsonify({'reply': reply, 'mode': mode, 'warning': warning})
 
 
 @pencari_bp.route('/lowongan-eksternal')

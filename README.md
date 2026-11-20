@@ -99,7 +99,7 @@ Perintah ini membuat database (nama dari `DB_NAME`), memuat skema, data dasar, d
 (30 perusahaan, 140 pencari kerja, 260 lowongan, ~500 lamaran). Tanpa `--dummy` hanya data dasar yang dimuat.
 Skema memakai `DROP TABLE`, jadi seluruh data pada database tujuan dihapus. Untuk database lama, jalankan migrasi yang diperlukan satu kali:
 - `database/migration_pendidikan_csv.sql` bila database berasal dari skema pendidikan lama.
-- `database/migration_fitur_lanjutan.sql` untuk menambah tabel skill, portofolio, dan lowongan eksternal.
+- `database/migration_fitur_lanjutan.sql` untuk menambah tabel pengalaman kerja, skill, portofolio, dan lowongan eksternal. Untuk phpMyAdmin, pilih database terlebih dahulu atau pastikan nama pada perintah `USE` di file migrasi sesuai dengan `DB_NAME` pada `.env`.
 
 Jangan menjalankan `schema.sql` pada database yang berisi data penting karena file tersebut melakukan DROP TABLE.
 
@@ -124,7 +124,7 @@ Log hasil ditulis ke folder `hasil_uji/` (`uji1_per_query.csv`, `uji1_ringkasan.
 - `posisi` dan `lokasi`: mengandung teks, tanpa beda huruf besar/kecil; `%` dan `_` dicocokkan secara harfiah.
 - `pendidikan`: jenjang yang dipilih harus ada di daftar jenjang yang diterima lowongan (kolom berisi CSV, contoh `SMA/SMK,D3,D4/S1`).
 - Skor kecocokan di `app/utils/matching.py` adalah heuristik berbasis aturan (bukan AI/ML): pendidikan 30%, skill 45%, lokasi 15%, pengalaman 10%.
-- Asisten Karier memakai FAQ lokal secara default. Untuk mengaktifkan Gemini dari Google AI Studio, isi `GEMINI_API_KEY` dan `GEMINI_MODEL` pada `.env` (model default `gemini-3.5-flash-lite`). Buat API key di https://aistudio.google.com/apikey dan periksa ketersediaan serta batas penggunaan di AI Studio. Data identitas profil (NIK, tanggal lahir, alamat lengkap, email, dan file CV) tidak dikirim sebagai konteks; pesan yang diketik pengguna tetap dikirim ke Google saat integrasi aktif. Free tier dapat menggunakan data yang dikirim untuk meningkatkan produk Google, jadi jangan menuliskan data pribadi/sensitif di chat.
+- Asisten Karier memakai FAQ lokal secara default. Untuk mengaktifkan Gemini dari Google AI Studio, isi `GEMINI_API_KEY` dan `GEMINI_MODEL` pada `.env` (model default `gemini-3.5-flash-lite`). Buat API key di https://aistudio.google.com/apikey dan periksa ketersediaan serta batas penggunaan di AI Studio. Data identitas profil (NIK, tanggal lahir, alamat lengkap, email, dan file CV) tidak dikirim sebagai konteks; pesan yang diketik pengguna tetap dikirim ke Google saat integrasi aktif. Free tier dapat menggunakan data yang dikirim untuk meningkatkan produk Google, jadi jangan menuliskan data pribadi/sensitif di chat. Form chatbot menggunakan pengelolaan status kirim asynchronous sendiri agar tombol dapat digunakan berulang kali; bila Gemini gagal, UI menampilkan penyebab fallback. Riwayat maksimal delapan pesan terakhir dipakai sebagai konteks percakapan. Lihat `FIX_CHATBOT_GEMINI.md`.
 - Impor lowongan eksternal hanya membaca RSS/Atom publik yang URL-nya dimasukkan admin server ke `JOB_FEED_URLS` (pisahkan dengan titik koma). Admin kemudian menjalankan sinkronisasi lewat menu **Impor Lowongan**. Pastikan feed memang boleh digunakan dan sesuai ketentuan situs sumber. Aplikasi tidak meng-crawl halaman web sembarang.
 - Lowongan eksternal ditampilkan terpisah dari lowongan resmi SI-PENAKERLA; pelamar diarahkan ke situs sumber dan tidak membuat data lamaran internal.
 - Lamaran: satu pencari hanya bisa melamar satu kali per lowongan (UNIQUE KEY), dan pengecekan status/tenggat dilakukan atomik saat menyimpan.

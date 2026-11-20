@@ -12,9 +12,11 @@
 
 1. Buat backup database dan folder proyek terlebih dahulu.
 2. Salin berkas proyek yang diperbarui ke folder aplikasi. Simpan file `.env` milik sendiri; file tersebut sengaja tidak disertakan pada paket.
-3. Jalankan `database/migration_fitur_lanjutan.sql` satu kali pada database SI-PENAKERLA yang sedang digunakan melalui MySQL Workbench, phpMyAdmin, atau MySQL CLI.
-4. Jangan menjalankan `database/schema.sql` pada database yang sudah berisi data, karena file tersebut melakukan `DROP TABLE` untuk proses instalasi database baru.
-5. Install dependensi sesuai `requirements.txt`, kemudian jalankan aplikasi seperti biasa dengan `python run.py`.
+3. Pastikan `DB_NAME` pada `.env` adalah `si_penakerla` (atau sesuaikan perintah `USE` pada file migrasi dengan nama database yang benar).
+4. Di phpMyAdmin, klik database `si_penakerla` pada panel kiri sampai halaman database terbuka, lalu pilih tab **Import** dan unggah `database/migration_fitur_lanjutan.sql`. File migrasi ini membuat tabel pengalaman, skill, portofolio, dan lowongan eksternal tanpa menghapus data lama.
+5. Pastikan tabel `keahlian_pencari`, `portofolio_kerja`, `pengalaman_kerja`, dan `lowongan_eksternal` sudah terlihat pada daftar tabel.
+6. Jangan menjalankan `database/schema.sql` pada database yang sudah berisi data, karena file tersebut melakukan `DROP TABLE` untuk proses instalasi database baru.
+7. Install dependensi sesuai `requirements.txt`, kemudian jalankan aplikasi seperti biasa dengan `python run.py`.
 
 Untuk instalasi database baru, tabel fitur tambahan sudah tercantum pada `database/schema.sql`.
 
@@ -29,6 +31,7 @@ GEMINI_MODEL=gemini-3.5-flash-lite
 ```
 
 3. Simpan `.env`, lalu restart Flask.
+4. Bila jawaban masih memakai FAQ, chatbot sekarang menampilkan alasan yang dapat ditindaklanjuti (API key belum ada, key ditolak, model tidak ditemukan, kuota habis, atau koneksi bermasalah).
 
 Model default `gemini-3.5-flash-lite` tercantum pada tabel free tier resmi Google untuk input dan output teks. Penggunaan gratis tetap memiliki batas kuota/rate limit yang dapat berubah dan bergantung pada project/akun; periksa halaman Usage dan Rate limits di AI Studio. Tanpa `GEMINI_API_KEY`, asisten tetap menggunakan FAQ lokal.
 

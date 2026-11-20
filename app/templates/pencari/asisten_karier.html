@@ -10,7 +10,7 @@
         <div id="chatMessages" class="border rounded p-3 mb-3" style="height:420px;overflow-y:auto;background:#f8fafc;" aria-live="polite">
             <div class="mb-3"><span class="badge bg-primary mb-1">Asisten Karier</span><div class="bg-white border rounded p-3">Halo! Saya dapat membantu kamu mempersiapkan profil, mencari pekerjaan yang cocok, dan menyusun CV. Apa yang ingin kamu bahas?</div></div>
         </div>
-        <form id="chatForm" class="d-flex gap-2">
+        <form id="chatForm" class="d-flex gap-2" data-no-disable aria-label="Form Asisten Karier">
             <input type="hidden" id="csrfToken" value="{{ csrf_token() }}">
             <input id="chatInput" class="form-control" maxlength="1000" placeholder="Tulis pertanyaan..." autocomplete="off" required>
             <button id="chatSend" class="btn btn-primary" type="submit"><i class="bi bi-send"></i> Kirim</button>
@@ -26,40 +26,106 @@
     const input = document.getElementById('chatInput');
     const messages = document.getElementById('chatMessages');
     const send = document.getElementById('chatSend');
-    const token = document.getElementById('csrfToken').value;
-    function addMessage(label, content, user) {
+    const token = document.getElementById('csrfToken')?.value || '';
+    if (!form || !input || !messages || !send) return;
+
+    // Riwayat singkat disimpan selama halaman chat terbuka agar Gemini memahami konteks.
+    const conversation = [];
+    let isSending = false;
+
+    function addMessage(label, content, user, tone) {
         const wrap = document.createElement('div');
         wrap.className = 'mb-3 ' + (user ? 'text-end' : '');
         const badge = document.createElement('span');
-        badge.className = 'badge ' + (user ? 'bg-secondary' : 'bg-primary') + ' mb-1';
+        badge.className = 'badge ' + (user ? 'bg-secondary' : (tone === 'warning' ? 'bg-warning text-dark' : 'bg-primary')) + ' mb-1';
         badge.textContent = label;
         const bubble = document.createElement('div');
         bubble.className = (user ? 'bg-primary text-white ms-auto' : 'bg-white') + ' border rounded p-3';
         bubble.style.maxWidth = '85%';
         bubble.style.whiteSpace = 'pre-wrap';
         bubble.textContent = content;
-        wrap.appendChild(badge); wrap.appendChild(bubble); messages.appendChild(wrap);
+        wrap.appendChild(badge);
+        wrap.appendChild(bubble);
+        messages.appendChild(wrap);
         messages.scrollTop = messages.scrollHeight;
     }
+
+    function setSending(sending) {
+        isSending = sending;
+        send.disabled = sending;
+        input.disabled = sending;
+        form.setAttribute('aria-busy', sending ? 'true' : 'false');
+        send.innerHTML = sending
+            ? '<span class="spinner-border spinner-border-sm me-1" aria-hidden="true"></span> Mengirim...'
+            : '<i class="bi bi-send"></i> Kirim';
+    }
+
     form.addEventListener('submit', async (event) => {
         event.preventDefault();
         const message = input.value.trim();
-        if (!message || send.disabled) return;
+        if (!message || isSending) return;
+
         addMessage('Anda', message, true);
-        input.value = ''; send.disabled = true; send.textContent = 'Mengirim...';
+        input.value = '';
+        setSending(true);
+
         try {
             const response = await fetch('{{ url_for("pencari.api_asisten_karier") }}', {
                 method: 'POST',
-                headers: {'Content-Type': 'application/json', 'X-CSRFToken': token},
-                body: JSON.stringify({message})
+                credentials: 'same-origin',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'Accept': 'application/json',
+                    'X-CSRFToken': token
+                },
+                body: JSON.stringify({
+                    message,
+                    history: conversation.slice(-8)
+                })
             });
-            const data = await response.json();
-            if (!response.ok) throw new Error(data.error || 'Pesan gagal dikirim.');
-            addMessage(data.mode === 'ai' ? 'Asisten AI' : 'Asisten Karier', data.reply, false);
+
+            const rawResponse = await response.text();
+            let data;
+            try {
+                data = rawResponse ? JSON.parse(rawResponse) : {};
+            } catch (_) {
+                if (response.redirected || /\/login(?:\?|$)/i.test(response.url || '')) {
+                    throw new Error('Sesi login sudah berakhir. Silakan login kembali, lalu buka Asisten Karier.');
+                }
+                throw new Error(
+                    `Server mengirim halaman yang bukan JSON (HTTP ${response.status}). ` +
+                    'Periksa terminal Flask untuk melihat detail error.'
+                );
+            }
+
+            if (!response.ok) {
+                throw new Error(data.error || `Pesan gagal dikirim (HTTP ${response.status}).`);
+            }
+            if (typeof data.reply !== 'string' || !data.reply.trim()) {
+                throw new Error('Server belum memberikan jawaban. Silakan coba kirim ulang.');
+            }
+
+            addMessage(
+                data.mode === 'ai' ? 'Gemini AI' : 'Asisten Karier (FAQ)',
+                data.reply,
+                false
+            );
+            if (data.warning) {
+                addMessage('Info layanan', data.warning, false, 'warning');
+            }
+
+            conversation.push(
+                {role: 'user', content: message},
+                {role: 'model', content: data.reply}
+            );
+            // Batasi konteks agar payload tetap kecil.
+            if (conversation.length > 8) conversation.splice(0, conversation.length - 8);
         } catch (error) {
-            addMessage('Sistem', error.message || 'Terjadi kesalahan. Coba lagi.', false);
+            addMessage('Sistem', error.message || 'Terjadi kesalahan. Coba lagi.', false, 'warning');
         } finally {
-            send.disabled = false; send.innerHTML = '<i class="bi bi-send"></i> Kirim'; input.focus();
+            // Status selalu dipulihkan, baik API berhasil maupun gagal.
+            setSending(false);
+            input.focus();
         }
     });
 })();
