@@ -1,70 +1,213 @@
 {% extends "base.html" %}
 
-{% block title %}Daftar - SI-PENAKERLA{% endblock %}
+{% block title %}Daftar{% endblock %}
+
+{% block navbar %}{% endblock %}
+
+{% block main_class %}main-auth p-0{% endblock %}
 
 {% block content %}
-<div class="auth-container d-flex justify-content-center align-items-center">
-    <div class="auth-card card shadow-sm" style="width: 100%; max-width: 500px; border: none; border-radius: 12px; overflow: hidden;">
-        <div class="auth-header">
-            <i class="bi bi-person-plus fs-1 mb-2"></i>
-            <h3 class="mb-1">Buat Akun Baru</h3>
-            <p class="mb-0 small opacity-75">Daftar untuk menggunakan SI-PENAKERLA</p>
-        </div>
-        <div class="card-body p-4">
-            <form method="POST" action="{{ url_for('auth.register') }}">
-                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-                
-                <div class="mb-3">
-                    <label for="nama" class="form-label">Nama Lengkap</label>
-                    <div class="input-group">
-                        <span class="input-group-text bg-light"><i class="bi bi-person"></i></span>
-                        <input type="text" class="form-control" id="nama" name="nama" required placeholder="Masukkan nama lengkap">
+<div class="auth-orb auth-orb-1" aria-hidden="true"></div>
+<div class="auth-orb auth-orb-2" aria-hidden="true"></div>
+<div class="auth-orb auth-orb-3" aria-hidden="true"></div>
+
+<div class="auth-scene">
+    <div class="container">
+        <div class="auth-split-card auth-split-wide">
+            <div class="row g-0">
+                <!-- Left Visual Showcase Panel -->
+                <div class="col-lg-5 d-none d-lg-flex">
+                    <div class="auth-side-panel w-100">
+                        <div>
+                            <div class="auth-pill-badge mb-4">
+                                <span class="pulse-dot"></span>
+                                <span>Pendaftaran Akun Resmi</span>
+                            </div>
+                            <h2 class="fw-bold mb-2 lh-sm">Mulai Langkah Karir &amp; Rekrutmen Anda</h2>
+                            <p class="small text-white-50 mb-4">
+                                Daftarkan diri sebagai pencari kerja atau perusahaan mitra resmi Dinas Tenaga Kerja Kabupaten Lamongan.
+                            </p>
+                        </div>
+
+                        <div class="d-flex flex-column gap-3 my-3">
+                            <div class="auth-side-item delay-1">
+                                <div class="auth-side-icon bg-info bg-opacity-25 text-info">
+                                    <i class="bi bi-person-workspace"></i>
+                                </div>
+                                <div>
+                                    <div class="fw-semibold small text-white">Untuk Pencari Kerja</div>
+                                    <div class="text-white-50" style="font-size: 0.76rem;">Akses lowongan lokal, skor kecocokan &amp; Asisten Karir AI</div>
+                                </div>
+                            </div>
+
+                            <div class="auth-side-item delay-2">
+                                <div class="auth-side-icon bg-warning bg-opacity-25 text-warning">
+                                    <i class="bi bi-buildings-fill"></i>
+                                </div>
+                                <div>
+                                    <div class="fw-semibold small text-white">Untuk Perusahaan</div>
+                                    <div class="text-white-50" style="font-size: 0.76rem;">Pasang lowongan resmi &amp; seleksi CV pelamar terstruktur</div>
+                                </div>
+                            </div>
+
+                            <div class="auth-side-item delay-3">
+                                <div class="auth-side-icon bg-success bg-opacity-25 text-success">
+                                    <i class="bi bi-patch-check-fill"></i>
+                                </div>
+                                <div>
+                                    <div class="fw-semibold small text-white">Aman &amp; Terverifikasi</div>
+                                    <div class="text-white-50" style="font-size: 0.76rem;">Seluruh layanan gratis tanpa pungutan biaya</div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="pt-3 border-top border-white border-opacity-15 d-flex align-items-center justify-content-between small text-white-50">
+                            <span><i class="bi bi-shield-check text-warning me-1"></i>Resmi Disnaker</span>
+                            <span>Kab. Lamongan</span>
+                        </div>
                     </div>
                 </div>
 
-                <div class="mb-3">
-                    <label for="email" class="form-label">Email</label>
-                    <div class="input-group">
-                        <span class="input-group-text bg-light"><i class="bi bi-envelope"></i></span>
-                        <input type="email" class="form-control" id="email" name="email" required placeholder="Masukkan alamat email">
+                <!-- Right Register Form Panel -->
+                <div class="col-lg-7">
+                    <!-- Mobile Visual Banner -->
+                    <div class="auth-mobile-banner d-lg-none">
+                        <div class="auth-pill-badge mb-2">
+                            <span class="pulse-dot"></span>
+                            <span>Pendaftaran Akun Resmi</span>
+                        </div>
+                        <h4 class="fw-bold text-white mb-1">Mulai Langkah Karir Anda</h4>
+                        <p class="small text-white-50 mb-0">100% gratis untuk Pencari Kerja &amp; Perusahaan di Lamongan.</p>
                     </div>
-                </div>
-                
-                <div class="mb-3">
-                    <label for="password" class="form-label">Password</label>
-                    <div class="input-group">
-                        <span class="input-group-text bg-light"><i class="bi bi-lock"></i></span>
-                        <input type="password" class="form-control" id="password" name="password" minlength="6" required placeholder="Minimal 6 karakter">
-                    </div>
-                </div>
 
-                <div class="mb-3">
-                    <label for="konfirmasi_password" class="form-label">Konfirmasi Password</label>
-                    <div class="input-group">
-                        <span class="input-group-text bg-light"><i class="bi bi-shield-lock"></i></span>
-                        <input type="password" class="form-control" id="confirm_password" name="confirm_password" required placeholder="Ulangi password">
-                    </div>
-                </div>
+                    <div class="auth-form-panel">
+                        <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
+                            <a href="{{ url_for('auth.index') }}" class="text-decoration-none small text-muted fw-medium">
+                                <i class="bi bi-arrow-left me-1"></i>Beranda
+                            </a>
+                            <div class="auth-mode-switch" role="navigation" aria-label="Navigasi Akun">
+                                <a href="{{ url_for('auth.login') }}">Masuk</a>
+                                <a href="{{ url_for('auth.register') }}" class="active">Daftar</a>
+                            </div>
+                        </div>
 
-                <div class="mb-4">
-                    <label for="role" class="form-label">Mendaftar Sebagai</label>
-                    <div class="input-group">
-                        <span class="input-group-text bg-light"><i class="bi bi-diagram-2"></i></span>
-                        <select class="form-select" id="role" name="role" required>
-                            <option value="" disabled selected>Pilih Peran...</option>
-                            <option value="pencari_kerja">Pencari Kerja</option>
-                            <option value="perusahaan">Perusahaan</option>
-                        </select>
+                        <div class="d-flex align-items-center gap-3 mb-4">
+                            <div class="auth-icon-badge flex-shrink-0">
+                                <i class="bi bi-person-plus-fill"></i>
+                            </div>
+                            <div>
+                                <h3 class="fw-bold text-dark mb-0">Buat Akun Baru</h3>
+                                <p class="text-muted small mb-0">Lengkapi formulir di bawah ini untuk bergabung.</p>
+                            </div>
+                        </div>
+
+                        <form method="POST" action="{{ url_for('auth.register') }}">
+                            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+                            <!-- Visual Role Quick Selector -->
+                            <div class="mb-3">
+                                <label class="form-label d-block">Pilih Peran Pendaftaran</label>
+                                <div class="row g-2 mb-2">
+                                    <div class="col-6">
+                                        <div class="role-option-card" data-role-value="pencari_kerja" tabindex="0" role="button" aria-label="Pilih Pencari Kerja">
+                                            <div class="role-option-icon"><i class="bi bi-person-badge"></i></div>
+                                            <div class="min-w-0">
+                                                <div class="fw-bold small text-dark text-truncate">Pencari Kerja</div>
+                                                <div class="text-muted d-none d-sm-block" style="font-size: 0.72rem;">Cari &amp; lamar lowongan</div>
+                                            </div>
+                                            <i class="bi bi-check-circle-fill role-option-check"></i>
+                                        </div>
+                                    </div>
+                                    <div class="col-6">
+                                        <div class="role-option-card" data-role-value="perusahaan" tabindex="0" role="button" aria-label="Pilih Perusahaan">
+                                            <div class="role-option-icon"><i class="bi bi-building"></i></div>
+                                            <div class="min-w-0">
+                                                <div class="fw-bold small text-dark text-truncate">Perusahaan</div>
+                                                <div class="text-muted d-none d-sm-block" style="font-size: 0.72rem;">Pasang loker &amp; rekrut</div>
+                                            </div>
+                                            <i class="bi bi-check-circle-fill role-option-check"></i>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="input-group auth-input-group">
+                                    <span class="input-group-text"><i class="bi bi-diagram-2"></i></span>
+                                    <select class="form-select" id="role" name="role" required aria-label="Mendaftar Sebagai">
+                                        <option value="" disabled selected>Pilih Peran...</option>
+                                        <option value="pencari_kerja">Pencari Kerja</option>
+                                        <option value="perusahaan">Perusahaan</option>
+                                    </select>
+                                </div>
+                            </div>
+
+                            <div class="row g-3 mb-3">
+                                <div class="col-md-6">
+                                    <label for="nama" class="form-label">Nama Lengkap / Instansi</label>
+                                    <div class="input-group auth-input-group">
+                                        <span class="input-group-text"><i class="bi bi-person"></i></span>
+                                        <input type="text" class="form-control" id="nama" name="nama" required autocomplete="name" placeholder="Nama lengkap">
+                                    </div>
+                                </div>
+
+                                <div class="col-md-6">
+                                    <label for="email" class="form-label">Alamat Email</label>
+                                    <div class="input-group auth-input-group">
+                                        <span class="input-group-text"><i class="bi bi-envelope"></i></span>
+                                        <input type="email" class="form-control" id="email" name="email" required autocomplete="email" placeholder="nama@email.com">
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="row g-3 mb-4">
+                                <div class="col-md-6">
+                                    <label for="password" class="form-label">Password</label>
+                                    <div class="input-group auth-input-group">
+                                        <span class="input-group-text"><i class="bi bi-lock"></i></span>
+                                        <input type="password" class="form-control" id="password" name="password" minlength="6" required autocomplete="new-password" placeholder="Minimal 6 karakter">
+                                        <button type="button" class="btn-toggle-pw" data-toggle-password="#password" aria-label="Tampilkan atau sembunyikan password">
+                                            <i class="bi bi-eye"></i>
+                                        </button>
+                                    </div>
+                                    <div class="pw-strength-track">
+                                        <div class="pw-strength-fill" id="pwStrengthFill"></div>
+                                    </div>
+                                    <small class="text-muted d-block mt-1" id="pwStrengthText" style="font-size: 0.74rem;">Minimal 6 karakter</small>
+                                </div>
+
+                                <div class="col-md-6">
+                                    <label for="confirm_password" class="form-label">Konfirmasi Password</label>
+                                    <div class="input-group auth-input-group">
+                                        <span class="input-group-text"><i class="bi bi-shield-lock"></i></span>
+                                        <input type="password" class="form-control" id="confirm_password" name="confirm_password" required autocomplete="new-password" placeholder="Ulangi password">
+                                        <button type="button" class="btn-toggle-pw" data-toggle-password="#confirm_password" aria-label="Tampilkan atau sembunyikan konfirmasi password">
+                                            <i class="bi bi-eye"></i>
+                                        </button>
+                                    </div>
+                                    <small class="d-block mt-2" id="pwMatchText" style="font-size: 0.74rem;"></small>
+                                </div>
+                            </div>
+
+                            <button type="submit" class="btn btn-auth-submit w-100 mb-3">
+                                <span>Buat Akun Sekarang</span>
+                                <i class="bi bi-arrow-right ms-2 btn-arrow"></i>
+                            </button>
+
+                            <div class="text-center small text-muted">
+                                Sudah punya akun?
+                                <a href="{{ url_for('auth.login') }}" class="fw-semibold text-primary text-decoration-none">Masuk di sini</a>
+                            </div>
+                        </form>
                     </div>
                 </div>
-                
-                <button type="submit" class="btn btn-primary w-100 mb-3 py-2 fw-semibold">Daftar</button>
-                
-                <div class="text-center small">
-                    Sudah punya akun? <a href="{{ url_for('auth.login') }}" class="text-decoration-none">Masuk di sini</a>
-                </div>
-            </form>
+            </div>
         </div>
     </div>
 </div>
+{% endblock %}
+
+{% block footer %}
+<footer class="auth-footer">
+    <div class="container">
+        <span class="small text-white-50">&copy; 2026 SI-PENAKERLA - Dinas Tenaga Kerja Kabupaten Lamongan</span>
+    </div>
+</footer>
 {% endblock %}

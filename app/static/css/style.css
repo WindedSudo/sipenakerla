@@ -969,16 +969,739 @@ body.has-sidebar .footer {
   color: #64748b;
 }
 
+.cta-title {
+  font-size: clamp(1.45rem, 4vw, 2.25rem);
+  line-height: 1.25;
+}
+
+.cta-desc {
+  font-size: clamp(0.95rem, 2vw, 1.15rem);
+}
+
+.landing-mobile-offcanvas {
+  background: linear-gradient(165deg, #051630 0%, #0d47a1 100%);
+  max-width: 82vw;
+}
+
+.landing-mobile-link {
+  transition: background-color 0.2s ease, transform 0.2s ease;
+}
+
+.landing-mobile-link:hover,
+.landing-mobile-link:active {
+  background: rgba(255, 255, 255, 0.12);
+  transform: translateX(4px);
+}
+
 @media (max-width: 991.98px) {
   .landing-hero {
-    padding: 3.5rem 0 5.5rem 0;
+    padding: 3.25rem 0 5rem 0;
   }
 
   .landing-stats-container {
-    margin-top: -2.5rem;
+    margin-top: -2.25rem;
+  }
+
+  .landing-section {
+    padding: 3.5rem 0;
   }
 
   .landing-cta-banner {
     padding: 2.5rem 1.5rem;
+  }
+}
+
+@media (max-width: 767.98px) {
+  .landing-section {
+    padding: 3rem 0;
+  }
+
+  .landing-footer {
+    padding: 3rem 0 1.75rem 0;
+  }
+
+  .footer-bottom-bar {
+    margin-top: 2.25rem;
+    padding-top: 1.5rem;
+    justify-content: center !important;
+    text-align: center;
+  }
+}
+
+@media (max-width: 575.98px) {
+  .landing-hero {
+    padding: 2.25rem 0 4rem 0;
+  }
+
+  .hero-badge-pill {
+    font-size: 0.76rem;
+    padding: 0.32rem 0.85rem;
+  }
+
+  .hero-title {
+    font-size: 1.65rem;
+    line-height: 1.24;
+  }
+
+  .hero-subtitle {
+    font-size: 0.94rem;
+    line-height: 1.55;
+  }
+
+  .hero-search-card {
+    padding: 1rem;
+    border-radius: 16px;
+  }
+
+  .landing-stats-container {
+    margin-top: -1.75rem;
+  }
+
+  .stat-box {
+    padding: 1.05rem 0.9rem;
+    border-radius: 14px;
+  }
+
+  .stat-box-icon {
+    width: 40px;
+    height: 40px;
+    font-size: 1.15rem;
+    border-radius: 10px;
+    margin-bottom: 0.7rem;
+  }
+
+  .stat-number {
+    font-size: 1.6rem;
+  }
+
+  .stat-label {
+    font-size: 0.84rem;
+  }
+
+  .stat-desc {
+    font-size: 0.74rem;
+  }
+
+  .feature-card,
+  .landing-job-card,
+  .workflow-card {
+    padding: 1.25rem 1.1rem;
+    border-radius: 14px;
+  }
+
+  .landing-cta-banner {
+    padding: 2rem 1.2rem;
+    border-radius: 18px;
+  }
+
+  #alurTab .nav-link {
+    font-size: 0.82rem;
+    padding: 0.5rem 0.95rem !important;
+  }
+}
+
+/* ========================================================
+   AUTH PAGES (LOGIN & REGISTER - MODERN & ANIMATED)
+   ======================================================== */
+.main-auth {
+  padding-left: 0 !important;
+  padding-right: 0 !important;
+  padding-top: 0 !important;
+  padding-bottom: 0 !important;
+  position: relative;
+  overflow-x: hidden;
+  background: radial-gradient(circle at 15% 20%, rgba(0, 188, 212, 0.18) 0%, transparent 45%),
+    radial-gradient(circle at 85% 80%, rgba(56, 189, 248, 0.16) 0%, transparent 45%),
+    linear-gradient(135deg, #04132b 0%, #0d47a1 55%, #08275c 100%);
+  min-height: calc(100vh - 53px);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+.main-auth::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background-image: radial-gradient(rgba(255, 255, 255, 0.08) 1px, transparent 1px);
+  background-size: 28px 28px;
+  pointer-events: none;
+  z-index: 0;
+}
+
+.main-auth .flash-container {
+  position: relative;
+  z-index: 15;
+  max-width: 980px;
+  width: 100%;
+  margin: 1.25rem auto 0 auto;
+  padding: 0 1rem;
+}
+
+.auth-scene {
+  position: relative;
+  z-index: 2;
+  padding: 2.5rem 1rem;
+  width: 100%;
+}
+
+/* Animated Floating Orbs in Auth Background */
+.auth-orb {
+  position: absolute;
+  border-radius: 50%;
+  filter: blur(55px);
+  pointer-events: none;
+  z-index: 1;
+  opacity: 0.55;
+}
+
+.auth-orb-1 {
+  width: 340px;
+  height: 340px;
+  background: radial-gradient(circle, rgba(56, 189, 248, 0.45), transparent 70%);
+  top: -80px;
+  left: -80px;
+  animation: authOrbFloat1 11s ease-in-out infinite alternate;
+}
+
+.auth-orb-2 {
+  width: 380px;
+  height: 380px;
+  background: radial-gradient(circle, rgba(25, 118, 210, 0.5), transparent 70%);
+  bottom: -100px;
+  right: -90px;
+  animation: authOrbFloat2 13s ease-in-out infinite alternate;
+}
+
+.auth-orb-3 {
+  width: 220px;
+  height: 220px;
+  background: radial-gradient(circle, rgba(0, 188, 212, 0.35), transparent 70%);
+  top: 45%;
+  left: 55%;
+  animation: authOrbFloat1 9s ease-in-out infinite alternate-reverse;
+}
+
+@keyframes authOrbFloat1 {
+  0% {
+    transform: translate(0, 0) scale(1);
+  }
+
+  100% {
+    transform: translate(35px, 28px) scale(1.08);
+  }
+}
+
+@keyframes authOrbFloat2 {
+  0% {
+    transform: translate(0, 0) scale(1);
+  }
+
+  100% {
+    transform: translate(-30px, -32px) scale(1.1);
+  }
+}
+
+/* Split Card */
+.auth-split-card {
+  max-width: 960px;
+  margin: 0 auto;
+  border-radius: 24px;
+  background: #ffffff;
+  box-shadow: 0 28px 65px rgba(3, 14, 34, 0.48);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  overflow: hidden;
+  opacity: 0;
+  animation: authCardEnter 0.55s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.auth-split-card.auth-split-wide {
+  max-width: 1020px;
+}
+
+@keyframes authCardEnter {
+  0% {
+    opacity: 0;
+    transform: translateY(22px) scale(0.98);
+  }
+
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+/* Left Side Visual Panel */
+.auth-side-panel {
+  position: relative;
+  background-image:
+    linear-gradient(155deg, rgba(5, 22, 48, 0.92) 0%, rgba(13, 71, 161, 0.86) 55%, rgba(0, 131, 143, 0.82) 100%),
+    url('../img/kantor-pemkab-lamongan.jpg');
+  background-size: cover;
+  background-position: center;
+  color: #ffffff;
+  padding: 2.75rem 2.25rem;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  overflow: hidden;
+  height: 100%;
+}
+
+.auth-side-panel::before,
+.auth-side-panel::after {
+  content: '';
+  position: absolute;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  pointer-events: none;
+}
+
+.auth-side-panel::before {
+  width: 240px;
+  height: 240px;
+  top: -70px;
+  right: -70px;
+  animation: authRingSpin 26s linear infinite;
+}
+
+.auth-side-panel::after {
+  width: 180px;
+  height: 180px;
+  bottom: -60px;
+  left: -50px;
+  border-style: dashed;
+  animation: authRingSpin 20s linear infinite reverse;
+}
+
+@keyframes authRingSpin {
+  from {
+    transform: rotate(0deg);
+  }
+
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.auth-pill-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  background: rgba(255, 255, 255, 0.12);
+  backdrop-filter: blur(8px);
+  border: 1px solid rgba(255, 255, 255, 0.24);
+  padding: 0.38rem 0.95rem;
+  border-radius: 50px;
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: #e0f2fe;
+  width: fit-content;
+}
+
+.pulse-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #38bdf8;
+  box-shadow: 0 0 0 0 rgba(56, 189, 248, 0.7);
+  animation: pulseDot 2s infinite;
+}
+
+@keyframes pulseDot {
+  0% {
+    box-shadow: 0 0 0 0 rgba(56, 189, 248, 0.75);
+  }
+
+  70% {
+    box-shadow: 0 0 0 8px rgba(56, 189, 248, 0);
+  }
+
+  100% {
+    box-shadow: 0 0 0 0 rgba(56, 189, 248, 0);
+  }
+}
+
+.auth-side-item {
+  background: rgba(255, 255, 255, 0.1);
+  backdrop-filter: blur(10px);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  border-radius: 14px;
+  padding: 0.85rem 1rem;
+  display: flex;
+  align-items: center;
+  gap: 0.85rem;
+  transition: transform 0.25s ease, background 0.25s ease;
+  opacity: 0;
+  animation: authFadeUp 0.5s ease forwards;
+}
+
+.auth-side-item:hover {
+  transform: translateX(5px);
+  background: rgba(255, 255, 255, 0.17);
+}
+
+.auth-side-item.delay-1 {
+  animation-delay: 0.15s;
+}
+
+.auth-side-item.delay-2 {
+  animation-delay: 0.28s;
+}
+
+.auth-side-item.delay-3 {
+  animation-delay: 0.41s;
+}
+
+@keyframes authFadeUp {
+  0% {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.auth-side-icon {
+  width: 38px;
+  height: 38px;
+  border-radius: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.1rem;
+  flex-shrink: 0;
+}
+
+/* Right Form Panel */
+.auth-form-panel {
+  padding: 2.5rem 2.25rem;
+  background: #ffffff;
+}
+
+.auth-mode-switch {
+  display: inline-flex;
+  background: #f1f5f9;
+  border-radius: 50px;
+  padding: 4px;
+  gap: 4px;
+}
+
+.auth-mode-switch a {
+  text-decoration: none;
+  font-size: 0.82rem;
+  font-weight: 600;
+  padding: 0.38rem 1rem;
+  border-radius: 50px;
+  color: #64748b;
+  transition: all 0.2s ease;
+}
+
+.auth-mode-switch a.active {
+  background: #ffffff;
+  color: var(--primary);
+  box-shadow: 0 2px 8px rgba(13, 71, 161, 0.14);
+}
+
+.auth-icon-badge {
+  width: 54px;
+  height: 54px;
+  border-radius: 16px;
+  background: linear-gradient(135deg, #e0f2fe, #dbeafe);
+  color: var(--primary);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.6rem;
+  box-shadow: 0 8px 20px rgba(13, 71, 161, 0.12);
+  animation: authIconFloat 3.5s ease-in-out infinite alternate;
+}
+
+@keyframes authIconFloat {
+  0% {
+    transform: translateY(0);
+  }
+
+  100% {
+    transform: translateY(-4px);
+  }
+}
+
+.auth-input-group {
+  border-radius: 12px;
+  overflow: hidden;
+  border: 1.5px solid #e2e8f0;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+  background: #f8fafc;
+}
+
+.auth-input-group:focus-within {
+  border-color: var(--primary-light);
+  box-shadow: 0 0 0 4px rgba(25, 118, 210, 0.13);
+  background: #ffffff;
+}
+
+.auth-input-group .input-group-text {
+  border: none;
+  background: transparent;
+  color: #64748b;
+  padding-left: 0.95rem;
+  transition: color 0.2s ease;
+}
+
+.auth-input-group:focus-within .input-group-text {
+  color: var(--primary);
+}
+
+.auth-input-group .form-control,
+.auth-input-group .form-select {
+  border: none;
+  background: transparent;
+  padding-top: 0.68rem;
+  padding-bottom: 0.68rem;
+  box-shadow: none !important;
+}
+
+.btn-toggle-pw {
+  border: none;
+  background: transparent;
+  color: #64748b;
+  padding: 0 0.9rem;
+  cursor: pointer;
+  transition: color 0.2s ease;
+}
+
+.btn-toggle-pw:hover {
+  color: var(--primary);
+}
+
+/* Interactive Role Cards (Register) */
+.role-option-card {
+  border: 1.5px solid #e2e8f0;
+  border-radius: 14px;
+  padding: 0.75rem 0.85rem;
+  cursor: pointer;
+  transition: all 0.22s ease;
+  background: #f8fafc;
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  user-select: none;
+}
+
+.role-option-card:hover {
+  border-color: #93c5fd;
+  background: #f0f9ff;
+  transform: translateY(-2px);
+}
+
+.role-option-card.selected {
+  border-color: var(--primary);
+  background: #eff6ff;
+  box-shadow: 0 6px 16px rgba(13, 71, 161, 0.12);
+}
+
+.role-option-icon {
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  background: #ffffff;
+  color: #64748b;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.1rem;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.05);
+  transition: all 0.2s ease;
+  flex-shrink: 0;
+}
+
+.role-option-card.selected .role-option-icon {
+  background: var(--primary);
+  color: #ffffff;
+}
+
+.role-option-check {
+  margin-left: auto;
+  color: #cbd5e1;
+  font-size: 1rem;
+  transition: all 0.2s ease;
+}
+
+.role-option-card.selected .role-option-check {
+  color: var(--primary);
+  transform: scale(1.12);
+}
+
+/* Password Strength Bar */
+.pw-strength-track {
+  height: 5px;
+  border-radius: 50px;
+  background: #e2e8f0;
+  overflow: hidden;
+  margin-top: 0.45rem;
+}
+
+.pw-strength-fill {
+  height: 100%;
+  width: 0%;
+  border-radius: 50px;
+  transition: width 0.3s ease, background-color 0.3s ease;
+}
+
+/* Animated Submit Button */
+.btn-auth-submit {
+  position: relative;
+  overflow: hidden;
+  background: linear-gradient(135deg, var(--primary) 0%, var(--primary-light) 100%);
+  border: none;
+  border-radius: 12px;
+  color: #ffffff;
+  font-weight: 600;
+  padding: 0.78rem 1.5rem;
+  box-shadow: 0 10px 24px rgba(13, 71, 161, 0.28);
+  transition: transform 0.22s ease, box-shadow 0.22s ease;
+}
+
+.btn-auth-submit::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: -100%;
+  width: 60%;
+  height: 100%;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.28), transparent);
+  transform: skewX(-22deg);
+  transition: left 0.55s ease;
+}
+
+.btn-auth-submit:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 14px 30px rgba(13, 71, 161, 0.38);
+  color: #ffffff;
+}
+
+.btn-auth-submit:hover::after {
+  left: 130%;
+}
+
+.btn-auth-submit .btn-arrow {
+  display: inline-block;
+  transition: transform 0.2s ease;
+}
+
+.btn-auth-submit:hover .btn-arrow {
+  transform: translateX(4px);
+}
+
+.auth-mobile-banner {
+  background-image:
+    linear-gradient(145deg, rgba(5, 22, 48, 0.92) 0%, rgba(13, 71, 161, 0.86) 65%, rgba(0, 131, 143, 0.82) 100%),
+    url('../img/kantor-pemkab-lamongan.jpg');
+  background-size: cover;
+  background-position: center;
+  padding: 1.35rem 1.35rem;
+  color: #ffffff;
+}
+
+.auth-footer {
+  background: #041126;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+  padding: 1.1rem 1rem;
+  text-align: center;
+}
+
+@media (max-width: 767.98px) {
+
+  .auth-orb-1,
+  .auth-orb-2 {
+    width: 210px;
+    height: 210px;
+  }
+
+  .auth-orb-3 {
+    width: 140px;
+    height: 140px;
+  }
+
+  .auth-input-group .form-control,
+  .auth-input-group .form-select,
+  .hero-search-card .form-control,
+  .hero-search-card .form-select {
+    font-size: 16px;
+  }
+
+  .btn-auth-submit,
+  .hero-search-btn {
+    min-height: 46px;
+  }
+}
+
+@media (max-width: 576px) {
+  .navbar-brand {
+    font-size: 1rem;
+    letter-spacing: 0.2px;
+  }
+
+  .auth-scene {
+    padding: 1.15rem 0.65rem;
+  }
+
+  .auth-split-card {
+    border-radius: 18px;
+  }
+
+  .auth-form-panel {
+    padding: 1.4rem 1.15rem;
+  }
+
+  .auth-icon-badge {
+    width: 46px;
+    height: 46px;
+    font-size: 1.35rem;
+    border-radius: 13px;
+  }
+
+  .role-option-card {
+    padding: 0.6rem 0.65rem;
+    gap: 0.45rem;
+    border-radius: 12px;
+  }
+
+  .role-option-icon {
+    width: 30px;
+    height: 30px;
+    font-size: 0.95rem;
+    border-radius: 8px;
+  }
+
+  .role-option-card .fw-bold {
+    font-size: 0.78rem !important;
+  }
+}
+
+@media (max-width: 374.98px) {
+  .navbar-brand {
+    font-size: 0.9rem;
+    letter-spacing: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+
+  .auth-orb,
+  .auth-split-card,
+  .auth-side-panel::before,
+  .auth-side-panel::after,
+  .pulse-dot,
+  .auth-side-item,
+  .auth-icon-badge {
+    animation: none !important;
+    opacity: 1 !important;
+    transform: none !important;
   }
 }

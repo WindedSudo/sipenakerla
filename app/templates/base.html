@@ -15,18 +15,22 @@
 
 
     <body class="{% if current_user.is_authenticated and not is_landing %}has-sidebar{% endif %}">
+        {% block navbar %}
         <!-- Top Navbar -->
         <nav class="navbar navbar-dark fixed-top">
-                <div class="{% if is_landing %}container{% else %}container-fluid px-3{% endif %}">
+                <div class="{% if is_landing %}container{% else %}container-fluid px-2 px-sm-3{% endif %} flex-nowrap">
                     {% if current_user.is_authenticated and not is_landing %}
-                    <button class="btn btn-link text-white d-lg-none me-2 p-0" id="sidebarToggle" type="button">
+                    <button class="btn btn-link text-white d-lg-none me-2 p-0" id="sidebarToggle" type="button" aria-label="Buka menu">
+                        <i class="bi bi-list fs-4"></i>
+                    </button>
+                    {% elif is_landing %}
+                    <button class="btn btn-link text-white d-lg-none me-2 p-0" type="button" data-bs-toggle="offcanvas" data-bs-target="#landingMobileNav" aria-controls="landingMobileNav" aria-label="Buka navigasi beranda">
                         <i class="bi bi-list fs-4"></i>
                     </button>
                     {% endif %}
-                    <a class="navbar-brand d-flex align-items-center" href="/">
+                    <a class="navbar-brand d-flex align-items-center me-1" href="/">
                         <i class="bi bi-briefcase-fill me-2 text-warning"></i>
-                        <span class="fw-bold d-none d-sm-inline">SI-PENAKERLA</span>
-                        <span class="fw-bold d-sm-none">PENAKERLA</span>
+                        <span class="fw-bold">SI-PENAKERLA</span>
                     </a>
 
                     {% if is_landing %}
@@ -91,14 +95,47 @@
                             </ul>
                         </div>
                         {% else %}
-                        <a class="btn btn-outline-light btn-sm rounded-pill px-3" href="{{ url_for('auth.login') }}"><i
+                        <a class="btn btn-outline-light btn-sm rounded-pill px-2 px-sm-3" href="{{ url_for('auth.login') }}"><i
                                 class="bi bi-box-arrow-in-right me-1"></i>Login</a>
-                        <a class="btn btn-light btn-sm rounded-pill px-3 fw-semibold text-primary d-none d-sm-inline-block shadow-sm"
+                        <a class="btn btn-light btn-sm rounded-pill px-2 px-sm-3 fw-semibold text-primary shadow-sm"
                             href="{{ url_for('auth.register') }}">Daftar</a>
                         {% endif %}
                     </div>
                 </div>
         </nav>
+
+        {% if is_landing %}
+        <!-- Mobile Navigation Offcanvas for Landing Page -->
+        <div class="offcanvas offcanvas-start text-bg-dark landing-mobile-offcanvas" tabindex="-1" id="landingMobileNav" aria-labelledby="landingMobileNavLabel">
+            <div class="offcanvas-header border-bottom border-white border-opacity-10">
+                <h5 class="offcanvas-title fw-bold d-flex align-items-center" id="landingMobileNavLabel">
+                    <i class="bi bi-briefcase-fill me-2 text-warning"></i>SI-PENAKERLA
+                </h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="offcanvas" aria-label="Tutup"></button>
+            </div>
+            <div class="offcanvas-body d-flex flex-column justify-content-between p-4">
+                <ul class="nav flex-column gap-2">
+                    <li class="nav-item"><a class="nav-link text-white py-2 px-3 rounded-3 landing-mobile-link" href="#beranda"><i class="bi bi-house-door me-2 text-info"></i>Beranda</a></li>
+                    <li class="nav-item"><a class="nav-link text-white py-2 px-3 rounded-3 landing-mobile-link" href="#statistik"><i class="bi bi-bar-chart me-2 text-info"></i>Statistik</a></li>
+                    <li class="nav-item"><a class="nav-link text-white py-2 px-3 rounded-3 landing-mobile-link" href="#fitur"><i class="bi bi-stars me-2 text-info"></i>Fitur Unggulan</a></li>
+                    <li class="nav-item"><a class="nav-link text-white py-2 px-3 rounded-3 landing-mobile-link" href="#lowongan"><i class="bi bi-briefcase me-2 text-info"></i>Lowongan Kerja</a></li>
+                    <li class="nav-item"><a class="nav-link text-white py-2 px-3 rounded-3 landing-mobile-link" href="#alur"><i class="bi bi-diagram-3 me-2 text-info"></i>Alur Kerja</a></li>
+                    <li class="nav-item"><a class="nav-link text-white py-2 px-3 rounded-3 landing-mobile-link" href="#kontak"><i class="bi bi-telephone me-2 text-info"></i>Kontak</a></li>
+                </ul>
+                <div class="pt-3 border-top border-white border-opacity-10 d-grid gap-2">
+                    {% if current_user.is_authenticated %}
+                    <a class="btn btn-warning text-dark fw-semibold rounded-pill" href="{% if current_user.role == 'admin' %}{{ url_for('admin.dashboard') }}{% elif current_user.role == 'perusahaan' %}{{ url_for('perusahaan.dashboard') }}{% else %}{{ url_for('pencari.dashboard') }}{% endif %}">
+                        <i class="bi bi-speedometer2 me-1"></i>Buka Dashboard
+                    </a>
+                    {% else %}
+                    <a class="btn btn-light text-primary fw-semibold rounded-pill" href="{{ url_for('auth.register') }}">Daftar Akun Baru</a>
+                    <a class="btn btn-outline-light rounded-pill" href="{{ url_for('auth.login') }}">Masuk</a>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+        {% endif %}
+        {% endblock %}
 
         {% if current_user.is_authenticated and not is_landing %}
         <!-- Sidebar Overlay for mobile -->

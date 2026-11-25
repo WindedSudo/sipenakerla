@@ -32,6 +32,17 @@ document.addEventListener('DOMContentLoaded', function() {
     if (sidebarClose) sidebarClose.addEventListener('click', closeSidebar);
     if (sidebarOverlay) sidebarOverlay.addEventListener('click', closeSidebar);
 
+    // 2b. Landing mobile offcanvas auto-close on anchor click
+    const landingOffcanvasEl = document.getElementById('landingMobileNav');
+    if (landingOffcanvasEl) {
+        landingOffcanvasEl.querySelectorAll('.landing-mobile-link').forEach(function(link) {
+            link.addEventListener('click', function() {
+                const instance = bootstrap.Offcanvas.getInstance(landingOffcanvasEl);
+                if (instance) instance.hide();
+            });
+        });
+    }
+
     // 3. Confirm dialogs
     document.querySelectorAll('[data-confirm]').forEach(function(el) {
         el.addEventListener('click', function(e) {
@@ -228,4 +239,113 @@ document.addEventListener('DOMContentLoaded', function() {
             }
         });
     });
+
+    // 11. Auth page enhancements (password toggle, role cards, password strength & match)
+    document.querySelectorAll('[data-toggle-password]').forEach(function(btn) {
+        btn.addEventListener('click', function() {
+            const targetSelector = btn.getAttribute('data-toggle-password');
+            const input = targetSelector ? document.querySelector(targetSelector) : null;
+            if (!input) return;
+            const icon = btn.querySelector('i');
+            const isHidden = input.getAttribute('type') === 'password';
+            input.setAttribute('type', isHidden ? 'text' : 'password');
+            if (icon) {
+                icon.classList.toggle('bi-eye', !isHidden);
+                icon.classList.toggle('bi-eye-slash', isHidden);
+            }
+        });
+    });
+
+    const roleSelect = document.getElementById('role');
+    const roleCards = document.querySelectorAll('.role-option-card');
+    if (roleSelect && roleCards.length > 0) {
+        function syncRoleCards(val) {
+            roleCards.forEach(function(card) {
+                card.classList.toggle('selected', card.getAttribute('data-role-value') === val);
+            });
+        }
+        roleCards.forEach(function(card) {
+            const pick = function() {
+                const val = card.getAttribute('data-role-value');
+                roleSelect.value = val;
+                roleSelect.classList.remove('text-muted');
+                syncRoleCards(val);
+            };
+            card.addEventListener('click', pick);
+            card.addEventListener('keydown', function(e) {
+                if (e.key === 'Enter' || e.key === ' ') {
+                    e.preventDefault();
+                    pick();
+                }
+            });
+        });
+        roleSelect.addEventListener('change', function() {
+            syncRoleCards(this.value);
+        });
+        if (roleSelect.value) {
+            syncRoleCards(roleSelect.value);
+        }
+    }
+
+    const regPassword = document.getElementById('password');
+    const regConfirm = document.getElementById('confirm_password');
+    const pwFill = document.getElementById('pwStrengthFill');
+    const pwText = document.getElementById('pwStrengthText');
+    const pwMatch = document.getElementById('pwMatchText');
+
+    if (regPassword && pwFill && pwText) {
+        function checkMatch() {
+            if (!regConfirm || !pwMatch) return;
+            const p1 = regPassword.value;
+            const p2 = regConfirm.value;
+            if (!p2) {
+                pwMatch.textContent = '';
+                pwMatch.className = 'd-block mt-2';
+                return;
+            }
+            if (p1 === p2) {
+                pwMatch.innerHTML = '<i class="bi bi-check-circle-fill me-1"></i>Password cocok';
+                pwMatch.className = 'd-block mt-2 text-success fw-medium';
+            } else {
+                pwMatch.innerHTML = '<i class="bi bi-exclamation-circle-fill me-1"></i>Password belum cocok';
+                pwMatch.className = 'd-block mt-2 text-danger fw-medium';
+            }
+        }
+
+        regPassword.addEventListener('input', function() {
+            const val = this.value;
+            let score = 0;
+            if (val.length >= 6) score++;
+            if (val.length >= 9) score++;
+            if (/[A-Z]/.test(val) && /[a-z]/.test(val)) score++;
+            if (/[0-9]/.test(val) || /[^A-Za-z0-9]/.test(val)) score++;
+
+            if (!val) {
+                pwFill.style.width = '0%';
+                pwFill.style.backgroundColor = '';
+                pwText.textContent = 'Minimal 6 karakter';
+                pwText.className = 'text-muted d-block mt-1';
+            } else if (val.length < 6 || score <= 1) {
+                pwFill.style.width = '30%';
+                pwFill.style.backgroundColor = '#dc2626';
+                pwText.textContent = 'Kekuatan: Lemah';
+                pwText.className = 'text-danger d-block mt-1 fw-medium';
+            } else if (score <= 2) {
+                pwFill.style.width = '65%';
+                pwFill.style.backgroundColor = '#f59e0b';
+                pwText.textContent = 'Kekuatan: Cukup';
+                pwText.className = 'text-warning d-block mt-1 fw-medium';
+            } else {
+                pwFill.style.width = '100%';
+                pwFill.style.backgroundColor = '#16a34a';
+                pwText.textContent = 'Kekuatan: Kuat';
+                pwText.className = 'text-success d-block mt-1 fw-medium';
+            }
+            checkMatch();
+        });
+
+        if (regConfirm) {
+            regConfirm.addEventListener('input', checkMatch);
+        }
+    }
 });
